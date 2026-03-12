@@ -47,15 +47,12 @@ int main(){
 	std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
 	glewExperimental = GL_TRUE;
 	GLenum err = glewInit();
-	//if(err != GLEW_OK){
-	//	std::cout << "failed to load glew : "<< glewGetErrorString(err) << std::endl;
-	//	return -1;
-	//}
+
 	glViewport(0, 0, W, H);
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	float vertices[] = {
-		-0.5f, -0.2f, 0.0f,
-		0.5f, 0.2f, 0.0f,
+		0.7f, 0.6f, 0.0f,
+		0.3f, 0.2f, 0.0f,
 		0.0f, 0.5f, 0.0f,
 	};
 	// Create VAO and VBO
@@ -95,6 +92,7 @@ int main(){
 		glUseProgram(shaderProgram);
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glDrawArrays(GL_TRIANGLES, 3, 6);
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();

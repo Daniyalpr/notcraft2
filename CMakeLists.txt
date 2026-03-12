@@ -8,7 +8,9 @@ find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED)
 
-add_executable(notcraft main.cpp)
+add_executable(notcraft
+       	src/main.cpp
+)
 
 target_link_libraries(notcraft
 	PRIVATE
