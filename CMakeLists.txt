@@ -10,6 +10,8 @@ find_package(glfw3 REQUIRED)
 
 add_executable(notcraft
        	src/main.cpp
+	src/mesh.cpp
+	src/geometry.cpp
 )
 
 target_link_libraries(notcraft
