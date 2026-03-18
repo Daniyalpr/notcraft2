@@ -7,11 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED)
+find_package(glm REQUIRED)
 
 add_executable(notcraft
        	src/main.cpp
 	src/mesh.cpp
 	src/geometry.cpp
+	src/camera.cpp
 )
 
 target_link_libraries(notcraft

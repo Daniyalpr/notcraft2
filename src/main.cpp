@@ -1,46 +1,46 @@
 #include "mesh.h"
+#include "camera.h"
 #include "utils/color_utils.h"
+#include "shaders/vShader.h"
+#include "shaders/fragShader.h"
 #include "geometry.h"
 #include "colors.h"
+
 #include <GL/glew.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <vector>
 const int W = 800;
 const int H = 600;
 
-//shader
-const char* vertexShaderSource = R"(
-#version 330 core
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec3 aColor;
-
-out vec3 fragColor;
-void main(){
-	gl_Position = vec4(aPos, 1.0f);
-	fragColor = aColor;
-
-})";
-
-const char* fragmentShaderSource = R"(
-#version 330 core
-out vec4 FragColor;
-in vec3 fragColor;
-void main()
-{
-    FragColor = vec4(fragColor, 1.0f);
-}
-)";
-
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
 	glViewport(0, 0, width, height);
 }
-int main(){
 
+void process_input(GLFWwindow *window, Camera &camera){
+	float cam_speed = .2f;
+	
+	if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
+		camera.camPos += cam_speed * camera.camFront;
+	}
+	if(glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
+		camera.camPos -= cam_speed * camera.camFront;
+	}
+	if(glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
+		camera.camPos.x -= cam_speed;
+	}
+	if(glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
+		camera.camPos.x += cam_speed;
+	}
+}
+int main(){
 	if(!glfwInit()){
 		std::cout << "Failed to launch glfw!" << std::endl;
 		return -1;
 	}
+
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
@@ -59,14 +59,16 @@ int main(){
 	GLenum err = glewInit();
 
 	glViewport(0, 0, W, H);
-	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
 	Mesh mesh = Mesh();
+	Mesh mesh2 = Mesh();
 	std::vector<float> col = FlattenColors({WHITE, WHITE, WHITE, RED, BLUE, GREEN});
-	std::vector<float> square1 = square(.3f, {0.f, 0.f, 0.f}, col);
-	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, 0.f}, col);
+	std::vector<float> square1 = square(.3f, {0.f, 0.f, -1.f}, col);
+	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col);
 	mesh.write(square1);
-	//shaders
+	mesh2.write(square2);
+	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
 	glCompileShader(vertexShader);
@@ -83,14 +85,36 @@ int main(){
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 
+	unsigned int modelLoc = glGetUniformLocation(shaderProgram, "model");
+	unsigned int viewLoc = glGetUniformLocation(shaderProgram, "view");
+	unsigned int projLoc = glGetUniformLocation(shaderProgram, "projection");
+
+	// Game objects
+	Camera camera = Camera();
+
+	glEnable(GL_DEPTH_TEST);
 	while(!glfwWindowShouldClose(window)){
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
+		process_input(window, camera);
+		std::cout << "cam pos: x: " << camera.camPos.x << " y: " << camera.camPos.y << " z: " << camera.camPos.z << "\n";
+
+		camera.update_model_mat();
+		camera.update_view_mat();
 
 		glUseProgram(shaderProgram);
+
+		// Pass uniforms
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(camera.modelMat));
+		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
+		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
+
 		mesh.draw();
+		mesh2.draw();
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();
 	return 0;
 }
+
+
