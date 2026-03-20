@@ -3,7 +3,7 @@
 /**
  * size: size of width/height of square (normalized)
  * center: position of the center of the shape (normalized)
- * colors: 6 color in RGB, flatten (if NULL it just returns the vertices without color)
+ * colors: 4 color in RGB, flatten (bottom left verices gets first color, bottom right vertex gets second, top right vertex gets third and top left gets fourth color)
  */
-std::vector<float> square(float size, const std::vector<float> &center, const std::vector<float> &colors={});
+std::vector<float> square(float size, const std::vector<float> &center, const std::vector<float> &colors);
 
