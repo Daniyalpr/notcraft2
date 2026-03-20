@@ -101,13 +101,18 @@ int main(){
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
 	Mesh mesh = Mesh();
-	Mesh mesh2 = Mesh();
+
 	std::vector<float> col = FlattenColors({WHITE, WHITE, WHITE, RED, BLUE, GREEN});
 	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE, BLUE, GREEN});
 	std::vector<float> square1 = square(.3f, {0.f, 0.f, -1.f}, col);
 	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col2);
-	mesh.write(square1);
-	mesh2.write(square2);
+
+	std::vector<float> data;
+	data.reserve(2 * square1.size() * sizeof(float));
+	data.insert(data.begin(), square1.begin(), square1.end());
+	data.insert(data.begin(), square2.begin(), square2.end());
+
+	mesh.write(data.size() * sizeof(float), data.data());
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
@@ -160,7 +165,6 @@ int main(){
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
 
 		mesh.draw();
-		mesh2.draw();
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();

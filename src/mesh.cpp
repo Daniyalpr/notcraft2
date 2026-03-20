@@ -12,10 +12,10 @@ Mesh::Mesh(){
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
 	glEnableVertexAttribArray(1);
 }
-void Mesh::write(const std::vector<float> &data){
-	size = data.size();
+void Mesh::write(int size, void* data_ptr){
+	this->size = size;
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(float), data.data(), GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, size, data_ptr, GL_STATIC_DRAW);
 }
 void Mesh::draw(){
 	glBindVertexArray(VAO);

@@ -9,5 +9,5 @@ class Mesh {
 	public:
 		Mesh();
 		void draw();
-		void write(const std::vector<float> &data);
+		void write(int size, void* data_ptr);
 };
