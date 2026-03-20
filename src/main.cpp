@@ -15,7 +15,7 @@
 #include <iostream>
 #include <vector>
 
-bool debug_mode = false;
+bool debug_mode = true;
 // delta time
 float delta_time = 0.f;
 
@@ -143,9 +143,6 @@ int main(){
 
 	// Game objects
 	Camera camera = Camera();
-	Text txt1 = Text("Hello world", 40.f, 20.f, 2.f, 2.f);
-	
-
 	glfwSetWindowUserPointer(window, &camera);
 	// Keyboard input
 	glfwSetKeyCallback(window, key_callback);
@@ -156,10 +153,12 @@ int main(){
 	glEnable(GL_DEPTH_TEST);
 
 	float last_frame = 0.f;
+	int fps = 0;
 	while(!glfwWindowShouldClose(window)){
 		float current_frame = glfwGetTime();
 		delta_time = current_frame - last_frame;
 		last_frame = current_frame;
+		fps = 60 / delta_time;
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
@@ -176,7 +175,21 @@ int main(){
 		mesh.draw();
 
 		if(debug_mode){
-			txt1.draw();
+			float left_padding = 20.f;
+			Text fps_text = Text("fps: " + std::to_string(fps), left_padding, 20.f, 2.f, 2.f);
+			fps_text.draw();
+
+			std::string txt1 = "Cam Pos: x: " + std::to_string(camera.camPos.x) + 
+				" y: " + std::to_string(camera.camPos.y) + 
+				" z: " + std::to_string(camera.camPos.z);
+			Text text1_obj = Text(txt1 , left_padding, 40.f, 2.f, 2.f);
+			text1_obj.draw();
+
+			std::string txt2 = "Cam Front: x: " + std::to_string(camera.camFront.x) + 
+				" y: " + std::to_string(camera.camFront.y) + 
+				" z: " + std::to_string(camera.camFront.z);
+			Text text2_obj = Text(txt2 , left_padding, 60.f, 2.f, 2.f);
+			text2_obj.draw();
 		}
 
 		glfwSwapBuffers(window);
