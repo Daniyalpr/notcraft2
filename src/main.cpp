@@ -102,8 +102,8 @@ int main(){
 
 	Mesh mesh = Mesh();
 
-	std::vector<float> col = FlattenColors({WHITE, WHITE, WHITE, RED, BLUE, GREEN});
-	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE, BLUE, GREEN});
+	std::vector<float> col = FlattenColors({WHITE, RED, GREEN, BLUE});
+	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE});
 	std::vector<float> square1 = square(.3f, {0.f, 0.f, -1.f}, col);
 	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col2);
 
@@ -112,7 +112,7 @@ int main(){
 	data.insert(data.begin(), square1.begin(), square1.end());
 	data.insert(data.begin(), square2.begin(), square2.end());
 
-	mesh.write(data.size() * sizeof(float), data.data());
+	mesh.write(data.size() * sizeof(float), data.data(), 2);
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
