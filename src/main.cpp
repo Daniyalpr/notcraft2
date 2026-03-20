@@ -1,5 +1,7 @@
+#include "config.h"
 #include "mesh.h"
 #include "camera.h"
+#include "text.h"
 #include "utils/color_utils.h"
 #include "shaders/vShader.h"
 #include "shaders/fragShader.h"
@@ -12,9 +14,8 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <vector>
-const int W = 800;
-const int H = 600;
 
+bool debug_mode = false;
 // delta time
 float delta_time = 0.f;
 
@@ -25,6 +26,11 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height){
 	glViewport(0, 0, width, height);
 }
 
+void key_callback(GLFWwindow *window, int key, int scancode, int action, int mods){
+	if(key == GLFW_KEY_F9 && action == GLFW_PRESS){
+		debug_mode = !debug_mode;
+	}
+}
 void process_input(GLFWwindow *window, Camera &camera){
 	glm::vec3 right_vec = glm::normalize(glm::cross(camera.camFront, glm::vec3(0.f, 1.f, 0.f)));
 	if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS){
@@ -74,6 +80,7 @@ void mouse_callback(GLFWwindow *window, double xpos, double ypos){
 	lastX = xpos;
 	lastY = ypos;
 }
+
 int main(){
 	if(!glfwInit()){
 		std::cout << "Failed to launch glfw!" << std::endl;
@@ -84,7 +91,7 @@ int main(){
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	GLFWwindow* window = glfwCreateWindow(W, H, "Hello, world", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(config::screenW, config::screenH, "Hello, world", NULL, NULL);
 	if(!window){
 		std::cout << "Failed to create window!" << std::endl;
 		return -1;
@@ -97,7 +104,7 @@ int main(){
 	glewExperimental = GL_TRUE;
 	GLenum err = glewInit();
 
-	glViewport(0, 0, W, H);
+	glViewport(0, 0, config::screenW, config::screenH);
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
 	Mesh mesh = Mesh();
@@ -136,8 +143,12 @@ int main(){
 
 	// Game objects
 	Camera camera = Camera();
+	Text txt1 = Text("Hello world", 40.f, 20.f, 2.f, 2.f);
+	
 
 	glfwSetWindowUserPointer(window, &camera);
+	// Keyboard input
+	glfwSetKeyCallback(window, key_callback);
 	// Mouse inputs
 	glfwSetCursorPosCallback(window, mouse_callback);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -158,17 +169,18 @@ int main(){
 		camera.update_view_mat();
 
 		glUseProgram(shaderProgram);
-
 		// Pass uniforms
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(camera.modelMat));
 		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
-
 		mesh.draw();
+
+		if(debug_mode){
+			txt1.draw();
+		}
+
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();
 	return 0;
 }
-
-
