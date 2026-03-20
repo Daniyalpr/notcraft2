@@ -1,3 +1,4 @@
+#include "config.h"
 #include "camera.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -23,6 +24,6 @@ void Camera::update_view_mat(){
 
 void Camera::update_proj_mat(){
 	glm::mat4 projection = glm::mat4(1.0f);
-	projection = glm::perspective(glm::radians(45.0f), 800.f/600.f, 0.1f, 100.f);
+	projection = glm::perspective(glm::radians(45.0f), (float)config::screenW/(float)config::screenH, 0.1f, 100.f);
 	this->projectionMat = projection;
 }
