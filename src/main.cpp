@@ -15,25 +15,64 @@
 const int W = 800;
 const int H = 600;
 
+// delta time
+float delta_time = 0.f;
+
+const float sensivity = 2.f;
+const float cam_speed = 3.f;
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
 	glViewport(0, 0, width, height);
 }
 
 void process_input(GLFWwindow *window, Camera &camera){
-	float cam_speed = .2f;
-	
+	glm::vec3 right_vec = glm::normalize(glm::cross(camera.camFront, glm::vec3(0.f, 1.f, 0.f)));
+	if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS){
+		camera.camPos.y += cam_speed * delta_time;
+	}
+	if(glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS){
+		camera.camPos.y -= cam_speed * delta_time;
+	}
 	if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
-		camera.camPos += cam_speed * camera.camFront;
+		camera.camPos += cam_speed * delta_time * camera.camFront;
 	}
 	if(glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
-		camera.camPos -= cam_speed * camera.camFront;
+		camera.camPos -= cam_speed * delta_time * camera.camFront;
 	}
 	if(glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
-		camera.camPos.x -= cam_speed;
+		camera.camPos -= cam_speed * delta_time * right_vec;
 	}
 	if(glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
-		camera.camPos.x += cam_speed;
+		camera.camPos += cam_speed * delta_time * right_vec;
 	}
+}
+
+float yaw = -90.f, pitch = 0;
+bool mouse_moved = false;
+double lastX, lastY;
+void mouse_callback(GLFWwindow *window, double xpos, double ypos){
+	if(!mouse_moved){
+		lastX = xpos;
+		lastY = ypos;
+		mouse_moved = true;
+		return ;
+	}
+	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+	double xoffset = xpos - lastX;
+	double yoffset = ypos - lastY;
+
+	yaw += static_cast<float>(xoffset) * sensivity * delta_time;
+	pitch -= static_cast<float>(yoffset) * sensivity * delta_time;
+	if(pitch > 89.f) pitch = 89.f;
+	if(pitch < -89.f) pitch = -89.f;
+
+	glm::vec3 front;
+	front.x = glm::cos(glm::radians(yaw)) * glm::cos(glm::radians(pitch));
+	front.y = glm::sin(glm::radians(pitch));
+	front.z = glm::sin(glm::radians(yaw)) * glm::cos(glm::radians(pitch));
+	(*camera).camFront = glm::normalize(front);
+	lastX = xpos;
+	lastY = ypos;
 }
 int main(){
 	if(!glfwInit()){
@@ -64,8 +103,9 @@ int main(){
 	Mesh mesh = Mesh();
 	Mesh mesh2 = Mesh();
 	std::vector<float> col = FlattenColors({WHITE, WHITE, WHITE, RED, BLUE, GREEN});
+	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE, BLUE, GREEN});
 	std::vector<float> square1 = square(.3f, {0.f, 0.f, -1.f}, col);
-	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col);
+	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col2);
 	mesh.write(square1);
 	mesh2.write(square2);
 	// Loading shaders
@@ -92,12 +132,22 @@ int main(){
 	// Game objects
 	Camera camera = Camera();
 
+	glfwSetWindowUserPointer(window, &camera);
+	// Mouse inputs
+	glfwSetCursorPosCallback(window, mouse_callback);
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
 	glEnable(GL_DEPTH_TEST);
+
+	float last_frame = 0.f;
 	while(!glfwWindowShouldClose(window)){
+		float current_frame = glfwGetTime();
+		delta_time = current_frame - last_frame;
+		last_frame = current_frame;
+
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
 		process_input(window, camera);
-		std::cout << "cam pos: x: " << camera.camPos.x << " y: " << camera.camPos.y << " z: " << camera.camPos.z << "\n";
 
 		camera.update_model_mat();
 		camera.update_view_mat();
