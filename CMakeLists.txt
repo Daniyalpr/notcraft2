@@ -15,6 +15,7 @@ add_executable(notcraft
 	src/geometry.cpp
 	src/camera.cpp
 	src/text.cpp
+	src/block.cpp
 )
 
 target_link_libraries(notcraft
