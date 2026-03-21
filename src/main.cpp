@@ -110,12 +110,11 @@ int main(){
 
 	std::vector<float> col1 = FlattenColors({WHITE, RED, GREEN, BLUE});
 	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE});
-	std::vector<float> col3 = FlattenColors({GREEN, GREEN, BROWN, BROWN});
+	std::vector<float> col3 = FlattenColors({BROWN, BROWN, GREEN, GREEN});
 
 	Block block1 = Block(config::blockSize, {0.f, 1.f, 2.f}, col1);
-	Block block2 = Block(config::blockSize, {0.f, 0.f, 2.f}, col1);
-	Block block3 = Block(config::blockSize, {0.f, 1.f + .3f + .01f, 2.f}, col2);
-	Block block4 = Block(config::blockSize, {0.f, 1.f, 3.f}, col3);
+	Block block2 = Block(config::blockSize, {0.f, 0.f, 0.f}, col2);
+	Block block3 = Block(config::blockSize, {0.f, 1.f, -2.f}, col3);
 
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -173,7 +172,6 @@ int main(){
 		block1.draw();
 		block2.draw();
 		block3.draw();
-		block4.draw();
 
 		if(debug_mode){
 			float left_padding = 20.f;
