@@ -1,6 +1,7 @@
 #include "config.h"
 #include "mesh.h"
 #include "camera.h"
+#include "block.h"
 #include "text.h"
 #include "utils/color_utils.h"
 #include "shaders/vShader.h"
@@ -107,19 +108,15 @@ int main(){
 	glViewport(0, 0, config::screenW, config::screenH);
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
-	Mesh mesh = Mesh();
-
-	std::vector<float> col = FlattenColors({WHITE, RED, GREEN, BLUE});
+	std::vector<float> col1 = FlattenColors({WHITE, RED, GREEN, BLUE});
 	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE});
-	std::vector<float> square1 = square(.3f, {0.f, 0.f, -1.f}, col);
-	std::vector<float> square2 = square(.3f, {-0.5f, 0.f, -2.f}, col2);
+	std::vector<float> col3 = FlattenColors({GREEN, GREEN, BROWN, BROWN});
 
-	std::vector<float> data;
-	data.reserve(2 * square1.size() * sizeof(float));
-	data.insert(data.begin(), square1.begin(), square1.end());
-	data.insert(data.begin(), square2.begin(), square2.end());
+	Block block1 = Block(config::blockSize, {0.f, 1.f, 2.f}, col1);
+	Block block2 = Block(config::blockSize, {0.f, 0.f, 2.f}, col1);
+	Block block3 = Block(config::blockSize, {0.f, 1.f + .3f + .01f, 2.f}, col2);
+	Block block4 = Block(config::blockSize, {0.f, 1.f, 3.f}, col3);
 
-	mesh.write(data.size() * sizeof(float), data.data(), 2);
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
@@ -172,7 +169,11 @@ int main(){
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(camera.modelMat));
 		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
-		mesh.draw();
+
+		block1.draw();
+		block2.draw();
+		block3.draw();
+		block4.draw();
 
 		if(debug_mode){
 			float left_padding = 20.f;
