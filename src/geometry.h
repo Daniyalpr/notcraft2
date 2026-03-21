@@ -9,6 +9,6 @@ void square(
 		std::vector<float> &data,
 		float size,
 	       	const std::vector<float> &center, 
-		const std::vector<float> &colors, 
+		const std::vector<float> &colors 
 		);
 

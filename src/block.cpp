@@ -12,7 +12,7 @@ Block::Block(
 
         float left = center[0] - size/2;
         float right = center[0] + size/2;
-        float up = center[1] + size/2;
+        float top = center[1] + size/2;
         float bottom = center[1] - size/2;
         float front = center[2] + size/2;
         float back = center[2] - size/2;
@@ -21,32 +21,32 @@ Block::Block(
                 // Front
                 left, bottom, front, colors[0], colors[1], colors[2],
                 right, bottom, front, colors[3], colors[4], colors[5],
-                right, up, front, colors[6], colors[7], colors[8],
-                left, up, front, colors[9], colors[10], colors[11],
+                right, top, front, colors[6], colors[7], colors[8],
+                left, top, front, colors[9], colors[10], colors[11],
 
                 // Right
                 right, bottom, front, colors[0], colors[1], colors[2],
                 right, bottom, back, colors[3], colors[4], colors[5],
-                right, up, back, colors[6], colors[7], colors[8],
-                right, up, front, colors[9], colors[10], colors[11],
+                right, top, back, colors[6], colors[7], colors[8],
+                right, top, front, colors[9], colors[10], colors[11],
 
                 // Back 
                 left, bottom, back, colors[0], colors[1], colors[2],
                 right, bottom, back, colors[3], colors[4], colors[5],
-                right, up, back, colors[6], colors[7], colors[8],
-                left, up, back, colors[9], colors[10], colors[11],
+                right, top, back, colors[6], colors[7], colors[8],
+                left, top, back, colors[9], colors[10], colors[11],
 
                 // Left
                 left, bottom, front, colors[0], colors[1], colors[2],
                 left, bottom, back, colors[3], colors[4], colors[5],
-                left, up, back, colors[6], colors[7], colors[8],
-                left, up, front, colors[9], colors[10], colors[11],
+                left, top, back, colors[6], colors[7], colors[8],
+                left, top, front, colors[9], colors[10], colors[11],
 
                 // Up
-                left, up, front, colors[0], colors[1], colors[2],
-                left, up, back, colors[3], colors[4], colors[5],
-                right, up, back, colors[6], colors[7], colors[8],
-                right, up, front, colors[9], colors[10], colors[11],
+                left, top, front, colors[0], colors[1], colors[2],
+                left, top, back, colors[3], colors[4], colors[5],
+                right, top, back, colors[6], colors[7], colors[8],
+                right, top, front, colors[9], colors[10], colors[11],
 
                 // Bottom
                 left, bottom, front, colors[0], colors[1], colors[2],
