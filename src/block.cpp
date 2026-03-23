@@ -20,59 +20,7 @@ Block::Block(int id, bool isVisible, int x, int y, int z){
 	this->y = y;
 	this->z = z;
 
-        float left = x - config::blockSize/2;
-       	float right = x + config::blockSize/2;
-        float top = y + config::blockSize/2;
-        float bottom = y - config::blockSize/2;
-        float front = z + config::blockSize/2;
-        float back = z - config::blockSize/2;
-
 	color = blockColor.at(id);
-        data.insert(data.end(),{
-                // Front / South
-                left, bottom, front, color[0], color[1], color[2],
-                right, bottom, front, color[3], color[4], color[5],
-                right, top, front, color[6], color[7], color[8],
-                left, top, front, color[9], color[10], color[11],
-
-                // Right / East
-                right, bottom, front, color[0], color[1], color[2],
-                right, bottom, back, color[3], color[4], color[5],
-                right, top, back, color[6], color[7], color[8],
-                right, top, front, color[9], color[10], color[11],
-
-                // Back / North
-                left, bottom, back, color[0], color[1], color[2],
-                right, bottom, back, color[3], color[4], color[5],
-                right, top, back, color[6], color[7], color[8],
-                left, top, back, color[9], color[10], color[11],
-
-                // Left / West
-                left, bottom, front, color[0], color[1], color[2],
-                left, bottom, back, color[3], color[4], color[5],
-                left, top, back, color[6], color[7], color[8],
-                left, top, front, color[9], color[10], color[11],
-
-                // Top
-                left, top, front, color[0], color[1], color[2],
-                left, top, back, color[3], color[4], color[5],
-                right, top, back, color[6], color[7], color[8],
-                right, top, front, color[9], color[10], color[11],
-
-                // Bottom
-                left, bottom, front, color[0], color[1], color[2],
-                left, bottom, back, color[3], color[4], color[5],
-                right, bottom, back, color[6], color[7], color[8],
-                right, bottom, front, color[9], color[10], color[11]
-
-        });
-
-        this->mesh = Mesh();
-        this->mesh.write(data.size() * sizeof(float), data.data(), 6);
-
-}
-void Block::draw(){
-	if(this->isVisible) this->mesh.draw();
 }
 
 void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){

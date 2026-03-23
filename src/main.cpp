@@ -109,8 +109,6 @@ int main(){
 	glViewport(0, 0, config::screenW, config::screenH);
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
-	Block block1 = Block(1, true, 0, 1, 2);
-
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
@@ -137,13 +135,9 @@ int main(){
 	Camera camera = Camera({0, 100, 0});
 
 	std::vector<Chunk> chunks;
-	//Chunk ch1 = {0, 0, &world};
-	//chunks.push_back(ch1);
-	//Chunk ch2 = {16 + 1, 0, &world};
-	//chunks.push_back(ch2);
 	for(int i = 0; i < 2; i++){
 		for(int j = 0; j < 2; j++){
-			Chunk ch = {i * 16 + i , j * 16 + j, &world};
+			Chunk ch = {i * 16 , j * 16, &world};
 			chunks.push_back(ch);
 		}
 	}
@@ -179,7 +173,6 @@ int main(){
 		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
 
-		block1.draw();
 		for(Chunk ch : chunks) ch.draw();
 
 		if(debug_mode){
