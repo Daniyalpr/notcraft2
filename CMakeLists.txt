@@ -16,6 +16,8 @@ add_executable(notcraft
 	src/camera.cpp
 	src/text.cpp
 	src/block.cpp
+	src/chunk.cpp
+	src/world.cpp
 )
 
 target_link_libraries(notcraft
@@ -23,5 +25,6 @@ target_link_libraries(notcraft
 	OpenGL::GL
 	GLEW::GLEW
 	glfw
+	noise
 )
 

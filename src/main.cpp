@@ -1,9 +1,10 @@
 #include "config.h"
 #include "mesh.h"
+#include "chunk.h"
+#include "world.h"
 #include "camera.h"
 #include "block.h"
 #include "text.h"
-#include "utils/color_utils.h"
 #include "shaders/vShader.h"
 #include "shaders/fragShader.h"
 #include "geometry.h"
@@ -21,7 +22,7 @@ bool debug_mode = true;
 float delta_time = 0.f;
 
 const float sensivity = 2.f;
-const float cam_speed = 3.f;
+const float cam_speed = 8.f;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
 	glViewport(0, 0, width, height);
@@ -108,13 +109,7 @@ int main(){
 	glViewport(0, 0, config::screenW, config::screenH);
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
-	std::vector<float> col1 = FlattenColors({WHITE, RED, GREEN, BLUE});
-	std::vector<float> col2 = FlattenColors({BLACK, WHITE, BLACK, BLUE});
-	std::vector<float> col3 = FlattenColors({BROWN, BROWN, GREEN, GREEN});
-
-	Block block1 = Block(config::blockSize, {0.f, 1.f, 2.f}, col1);
-	Block block2 = Block(config::blockSize, {0.f, 0.f, 0.f}, col2);
-	Block block3 = Block(config::blockSize, {0.f, 1.f, -2.f}, col3);
+	Block block1 = Block(1, true, 0, 1, 2);
 
 	// Loading shaders
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -137,9 +132,24 @@ int main(){
 	unsigned int viewLoc = glGetUniformLocation(shaderProgram, "view");
 	unsigned int projLoc = glGetUniformLocation(shaderProgram, "projection");
 
+	World world{.01f};
 	// Game objects
-	Camera camera = Camera();
+	Camera camera = Camera({0, 100, 0});
+
+	std::vector<Chunk> chunks;
+	//Chunk ch1 = {0, 0, &world};
+	//chunks.push_back(ch1);
+	//Chunk ch2 = {16 + 1, 0, &world};
+	//chunks.push_back(ch2);
+	for(int i = 0; i < 2; i++){
+		for(int j = 0; j < 2; j++){
+			Chunk ch = {i * 16 + i , j * 16 + j, &world};
+			chunks.push_back(ch);
+		}
+	}
+
 	glfwSetWindowUserPointer(window, &camera);
+
 	// Keyboard input
 	glfwSetKeyCallback(window, key_callback);
 	// Mouse inputs
@@ -170,8 +180,7 @@ int main(){
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
 
 		block1.draw();
-		block2.draw();
-		block3.draw();
+		for(Chunk ch : chunks) ch.draw();
 
 		if(debug_mode){
 			float left_padding = 20.f;
