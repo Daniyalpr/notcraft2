@@ -19,7 +19,7 @@
 
 bool debug_mode = true;
 // delta time
-float delta_time = 0.f;
+float deltaTime = 0.f;
 
 const float sensivity = 2.f;
 const float cam_speed = 8.f;
@@ -36,22 +36,22 @@ void key_callback(GLFWwindow *window, int key, int scancode, int action, int mod
 void process_input(GLFWwindow *window, Camera &camera){
 	glm::vec3 right_vec = glm::normalize(glm::cross(camera.camFront, glm::vec3(0.f, 1.f, 0.f)));
 	if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS){
-		camera.camPos.y += cam_speed * delta_time;
+		camera.camPos.y += cam_speed * deltaTime;
 	}
 	if(glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS){
-		camera.camPos.y -= cam_speed * delta_time;
+		camera.camPos.y -= cam_speed * deltaTime;
 	}
 	if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
-		camera.camPos += cam_speed * delta_time * camera.camFront;
+		camera.camPos += cam_speed * deltaTime * camera.camFront;
 	}
 	if(glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
-		camera.camPos -= cam_speed * delta_time * camera.camFront;
+		camera.camPos -= cam_speed * deltaTime * camera.camFront;
 	}
 	if(glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
-		camera.camPos -= cam_speed * delta_time * right_vec;
+		camera.camPos -= cam_speed * deltaTime * right_vec;
 	}
 	if(glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
-		camera.camPos += cam_speed * delta_time * right_vec;
+		camera.camPos += cam_speed * deltaTime * right_vec;
 	}
 }
 
@@ -69,8 +69,8 @@ void mouse_callback(GLFWwindow *window, double xpos, double ypos){
 	double xoffset = xpos - lastX;
 	double yoffset = ypos - lastY;
 
-	yaw += static_cast<float>(xoffset) * sensivity * delta_time;
-	pitch -= static_cast<float>(yoffset) * sensivity * delta_time;
+	yaw += static_cast<float>(xoffset) * sensivity * deltaTime;
+	pitch -= static_cast<float>(yoffset) * sensivity * deltaTime;
 	if(pitch > 89.f) pitch = 89.f;
 	if(pitch < -89.f) pitch = -89.f;
 
@@ -152,13 +152,13 @@ int main(){
 
 	glEnable(GL_DEPTH_TEST);
 
-	float last_frame = 0.f;
+	float lastFrame = 0.f;
 	int fps = 0;
 	while(!glfwWindowShouldClose(window)){
 		float current_frame = glfwGetTime();
-		delta_time = current_frame - last_frame;
-		last_frame = current_frame;
-		fps = 1 / delta_time;
+		deltaTime = current_frame - lastFrame;
+		lastFrame = current_frame;
+		fps = 1 / deltaTime;
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
