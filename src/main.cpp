@@ -136,7 +136,7 @@ int main(){
 
 	std::vector<Chunk> chunks;
 	for(int i = 0; i < 2; i++){
-		for(int j = 0; j < 2; j++){
+		for(int j = 0; j < 3; j++){
 			Chunk ch = {i * 16 , j * 16, &world};
 			chunks.push_back(ch);
 		}
@@ -158,7 +158,7 @@ int main(){
 		float current_frame = glfwGetTime();
 		delta_time = current_frame - last_frame;
 		last_frame = current_frame;
-		fps = 60 / delta_time;
+		fps = 1 / delta_time;
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
