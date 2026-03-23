@@ -86,7 +86,7 @@ void Chunk::updateVBO(){
 			}
 		}
 	}
-	mesh.write(data.size() * sizeof(float), data.data(), numVisibleFaces );
+	mesh.write(data.size() * sizeof(float), data.data(), numVisibleFaces);
 
 }
 void Chunk::destroyBlocks(){
