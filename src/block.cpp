@@ -5,9 +5,9 @@
 #include <unordered_map>
 #include <vector>
 
-const std::unordered_map<int, std::vector<float>> blockColor = {
-	{0, FlattenColors({WHITE, WHITE, WHITE, WHITE})},
-	{1, FlattenColors({BROWN, BROWN, GREEN, GREEN})}
+const std::vector<std::vector<float>> blockColor = {
+	FlattenColors({WHITE, WHITE, WHITE, WHITE}),
+	FlattenColors({BROWN, BROWN, GREEN, GREEN})
 };
 Block::Block(){
 	this->id = 0;
@@ -20,7 +20,7 @@ Block::Block(int id, bool isVisible, int x, int y, int z){
 	this->y = y;
 	this->z = z;
 
-	color = blockColor.at(id);
+	color = blockColor[id];
 }
 
 void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
