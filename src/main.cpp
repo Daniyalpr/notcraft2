@@ -131,17 +131,10 @@ int main(){
 	unsigned int viewLoc = glGetUniformLocation(shaderProgram, "view");
 	unsigned int projLoc = glGetUniformLocation(shaderProgram, "projection");
 
-	World world{.004f, 6, std::time(nullptr)};
 	// Game objects
-	Camera camera = Camera({0, 100, 0});
+	Camera camera = Camera({0, 80, 0});
 
-	std::vector<Chunk> chunks;
-	for(int i = 0; i < 3; i++){
-		for(int j = 0; j < 3; j++){
-			Chunk ch = {i * 16 , j * 16, &world};
-			chunks.push_back(ch);
-		}
-	}
+	ChunkManager chunkMan{};
 
 	glfwSetWindowUserPointer(window, &camera);
 
@@ -174,7 +167,8 @@ int main(){
 		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
 
-		for(Chunk ch : chunks) ch.draw();
+		//for(Chunk ch : chunks) ch.draw();
+		chunkMan.draw();
 
 		if(debug_mode){
 			float left_padding = 20.f;

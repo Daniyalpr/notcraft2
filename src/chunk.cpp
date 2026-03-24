@@ -5,6 +5,16 @@
 #include "mesh.h"
 #include "config.h"
 #include <vector>
+#include <map>
+#include <utility>
+
+int getBlockIndex(int x, int z, int y, bool localPos=false){
+	if(!localPos){
+		x = (x % 16 + 16) % 16;
+		z = (z % 16 + 16) % 16;
+	}
+	return x * 16 * 256 + z * 256 + y;
+}
 
 void Chunk::genBlocksByHeight(int x, int z){
 	/**
@@ -13,69 +23,49 @@ void Chunk::genBlocksByHeight(int x, int z){
         std::vector<float> col = FlattenColors({BROWN, BROWN, GREEN, GREEN});
 	int h = (*this->world).gen(x, z);
 	for(int i = 0; i < h; i++){
-		blocks[this->getBlockIndex(x-this->xpos, z-this->zpos, i)] = Block(1, true, x, i, z);
+		blocks.at(getBlockIndex(x, z, i)) = Block(1, true, x, i, z);
 	}
 }
 
-Chunk::Chunk(float xpos, float zpos, World *world){
+Chunk::Chunk(float xpos, float zpos, World *world, ChunkManager *chunkMan){
 	blocks.resize(16 * 16 * 256);
 	this->xpos = xpos;
 	this->zpos = zpos;
 	this->world = world;
+	this->chunkMan = chunkMan;
 
 	for(int i = 0; i < 16; i++){
 		for(int j = 0; j < 16; j++){
 			genBlocksByHeight(i + this->xpos, j + this->zpos);
 		}
 	}
-	this->updateVBO();
-}
-int Chunk::getBlockIndex(int x, int z, int y){
-	return x * 16 * 256 + z * 256 + y;
 }
 void Chunk::updateVBO(){
 	std::vector<float> data;
 	int numVisibleFaces = 0;
-	auto blockExists = [](int x, int z, int y) {
-   		 return
-   		     x >= 0 && x < 16 &&
-   		     z >= 0 && z < 16 &&
-   		     y >= 0 && y < 256;
-	};
-	for(int i = 0; i < 16; i++){
-		for(int j = 0; j < 16; j++){
+	ChunkManager chMan = *this->chunkMan;
+	for(int i = this->xpos; i < 16 + this->xpos; i++){
+		for(int j = this->zpos; j < 16+this->zpos; j++){
 			for(int k = 0; k < 256; k++){
-				Block curBlock = blocks[getBlockIndex(i, j, k)];
+				Block curBlock = blocks.at(getBlockIndex(i, j, k));
 				if(!curBlock.isVisible) continue;
 				std::vector<BlockFace> face; 
-				if(!blockExists(i+1, j, k)){
-					face.push_back(BlockFace::East);
-				}else if(!blocks[getBlockIndex(i+1, j, k)].isVisible){
+				if(!chMan.blockExists(i+1, j, k)){
 					face.push_back(BlockFace::East);
 				}
-				if(!blockExists(i-1, j, k)){
-					face.push_back(BlockFace::West);
-				}else if(!blocks[getBlockIndex(i-1, j, k)].isVisible){
+				if(!chMan.blockExists(i-1, j, k)){
 					face.push_back(BlockFace::West);
 				}
-				if(!blockExists(i, j+1, k)){
-					face.push_back(BlockFace::South);
-				}else if(!blocks[getBlockIndex(i, j+1, k)].isVisible){
+				if(!chMan.blockExists(i, j+1, k)){
 					face.push_back(BlockFace::South);
 				}
-				if(!blockExists(i, j-1, k)){
-					face.push_back(BlockFace::North);
-				}else if(!blocks[getBlockIndex(i, j-1, k)].isVisible){
+				if(!chMan.blockExists(i, j-1, k)){
 					face.push_back(BlockFace::North);
 				}
-				if(!blockExists(i, j, k+1)){
-					face.push_back(BlockFace::Top);
-				}else if(!blocks[getBlockIndex(i, j, k+1)].isVisible){
+				if(!chMan.blockExists(i, j, k+1)){
 					face.push_back(BlockFace::Top);
 				}
-				if(!blockExists(i, j, k-1)){
-					face.push_back(BlockFace::Bottom);
-				}else if(!blocks[getBlockIndex(i, j, k-1)].isVisible){
+				if(!chMan.blockExists(i, j, k-1)){
 					face.push_back(BlockFace::Bottom);
 				}
 
@@ -95,3 +85,32 @@ void Chunk::destroyBlocks(){
 void Chunk::draw(){
 	mesh.draw();
 }
+
+
+ChunkManager::ChunkManager(){
+        for(int i = 0; i < 7; i++){
+                for(int j = 0; j < 7; j++){
+                        chunks.emplace(std::make_pair(i*16, j*16), Chunk{i*16, j*16, &world, this});
+                }
+        }
+	for(auto &elements : chunks) elements.second.updateVBO();
+}
+
+bool ChunkManager::blockExists(int x, int z, int y){
+	if(y<0 || y>=256) return false;
+	int chunkX = std::floor(x/16.f) * 16;
+	int chunkZ = std::floor(z/16.f) * 16;
+	// Check if chunk exists
+	if(this->chunks.find({chunkX, chunkZ}) != this->chunks.end()){
+		int blockIdx = getBlockIndex(x, z, y);
+		return chunks.at({chunkX, chunkZ}).blocks[blockIdx].isVisible;
+	}else {
+		return false;
+	}
+}
+void ChunkManager::draw(){
+        for(auto &element : chunks){
+                element.second.draw();
+        }
+}
+
