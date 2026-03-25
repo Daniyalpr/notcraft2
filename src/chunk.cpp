@@ -23,7 +23,7 @@ void Chunk::genBlocksByHeight(int x, int z){
         std::vector<float> col = FlattenColors({BROWN, BROWN, GREEN, GREEN});
 	int h = (*this->world).gen(x, z);
 	for(int i = 0; i < h; i++){
-		blocks.at(getBlockIndex(x, z, i)) = Block(1, true, x, i, z);
+		blocks.at(getBlockIndex(x, z, i)) = Block(4, true, x, i, z);
 	}
 }
 
@@ -86,10 +86,9 @@ void Chunk::draw(){
 	mesh.draw();
 }
 
-
 ChunkManager::ChunkManager(){
-        for(int i = 0; i < 7; i++){
-                for(int j = 0; j < 7; j++){
+        for(int i = 0; i < 3; i++){
+                for(int j = 0; j < 3; j++){
                         chunks.emplace(std::make_pair(i*16, j*16), Chunk{i*16, j*16, &world, this});
                 }
         }

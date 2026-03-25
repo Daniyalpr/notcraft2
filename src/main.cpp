@@ -9,6 +9,7 @@
 #include "shaders/fragShader.h"
 #include "geometry.h"
 #include "colors.h"
+#include "texture_utils.h"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -111,28 +112,49 @@ int main(){
 	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
 
 	// Loading shaders
+	GLint success;
 	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
 	glCompileShader(vertexShader);
 
+	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+	if(!success){
+		std::cout << "Couldn't build vertex shader\n";
+	}
+
 	unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
 	glCompileShader(fragmentShader);
+
+	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+	if(!success){
+		std::cout << "Couln't build frag shader\n";
+	}
 
 	unsigned int shaderProgram = glCreateProgram();
 	glAttachShader(shaderProgram, vertexShader);
 	glAttachShader(shaderProgram, fragmentShader);
 	glLinkProgram(shaderProgram);
 
+	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
+	if(!success){
+		std::cout << "Couln't link frag shader\n";
+	}
+
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 
-	unsigned int modelLoc = glGetUniformLocation(shaderProgram, "model");
+	glUseProgram(shaderProgram);
 	unsigned int viewLoc = glGetUniformLocation(shaderProgram, "view");
 	unsigned int projLoc = glGetUniformLocation(shaderProgram, "projection");
+	unsigned int texLoc = glGetUniformLocation(shaderProgram, "ourTexture");
+	glUniform1i(texLoc, 0); // Set it to GL_TEXTURE0
+	
+	//Loading Texture
+	unsigned int atlasTextureID = loadTexture();
 
 	// Game objects
-	Camera camera = Camera({0, 80, 0});
+	Camera camera{{0, 80, 0}};
 
 	ChunkManager chunkMan{};
 
@@ -148,6 +170,25 @@ int main(){
 
 	float lastFrame = 0.f;
 	int fps = 0;
+
+	if (texLoc == -1) {
+    		std::cerr << "WARNING: uniform 'ourTexture' not found in shader\n";
+	}
+	if(atlasTextureID == 0){
+		std::cout << "Atlas Texture ID is zero!\n";
+	}
+
+	// Create projection matrix
+        glm::mat4 projectionMat = glm::mat4(1.0f);
+        projectionMat = glm::perspective(
+			glm::radians(45.0f), 
+			(float)config::screenW/(float)config::screenH,
+		       	0.1f, 
+			100.f);
+	// Pass projection matrix
+	glUseProgram(shaderProgram);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projectionMat));
+	
 	while(!glfwWindowShouldClose(window)){
 		float current_frame = glfwGetTime();
 		deltaTime = current_frame - lastFrame;
@@ -158,16 +199,14 @@ int main(){
 		glfwPollEvents();
 		process_input(window, camera);
 
-		camera.update_model_mat();
-		camera.update_view_mat();
-
-		glUseProgram(shaderProgram);
 		// Pass uniforms
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(camera.modelMat));
+		glUseProgram(shaderProgram);
+		camera.update_view_mat();
 		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
-		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.projectionMat));
-
-		//for(Chunk ch : chunks) ch.draw();
+		
+		glUseProgram(shaderProgram);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, atlasTextureID);
 		chunkMan.draw();
 
 		if(debug_mode){
@@ -190,6 +229,8 @@ int main(){
 
 		glfwSwapBuffers(window);
 	}
+	glDeleteProgram(shaderProgram);
+	glDeleteTextures(1, &atlasTextureID);
 	glfwTerminate();
 	return 0;
 }

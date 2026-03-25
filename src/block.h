@@ -21,11 +21,13 @@ enum class BlockFace:uint8_t {
 };
 class Block {
         public:
-		const static int dataSize =  6 * 4 * 6 * sizeof(float); // Num of surfaces * num vertices * num of floats in each vertices * sizeof(float)
 		int id;
 		bool isVisible;
 		int x; int y; int z;
                 std::vector<float> color;
+		std::vector<float> tUV;
+		std::vector<float> bUV;
+		std::vector<float> fUV;
 		Block();
                 Block(int id, bool isVisible, int x, int y, int z);
 		void writeFaceData(std::vector<float> &buffer, BlockFace face);
