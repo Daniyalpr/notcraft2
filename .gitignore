@@ -1,5 +1,7 @@
 build/
 *.swp
+*.swm
+*.swl
 *.swo
 *.swn
 tst.cpp
