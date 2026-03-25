@@ -1,13 +1,23 @@
 #pragma once
 #include "block.h"
+#include "camera.h"
 #include "colors.h"
 #include "world.h"
 #include "mesh.h"
 #include "config.h"
 #include <vector>
-#include <map>
+#include <unordered_map>
 #include <utility>
+#include <memory>
 class ChunkManager;
+struct hashFunc {
+	std::size_t operator()(const std::pair<int, int> &p) const{
+		std::hash<int> hasher{};
+		std::size_t h1 = hasher(p.first);
+		std::size_t h2 = hasher(p.second);
+		return h1 ^ (h2 << 1);
+	}
+};
 class Chunk {
 	private:
 		World *world;
@@ -28,10 +38,12 @@ class Chunk {
 
 class ChunkManager {
         private:
-                std::map<std::pair<int, int>, Chunk> chunks;
-        public:
-                World world{.004f, 6};
-                ChunkManager();
+                std::unordered_map<std::pair<int, int>, std::unique_ptr<Chunk>, hashFunc> chunks;
+		Camera *camera;
+	public:
+		World world{.004f, 6};
+                ChunkManager(Camera *camera);
+		void updateChunks();
                 void draw();
                 bool blockExists(int x, int z, int y);
 };

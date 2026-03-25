@@ -156,7 +156,7 @@ int main(){
 	// Game objects
 	Camera camera{{0, 80, 0}};
 
-	ChunkManager chunkMan{};
+	ChunkManager chunkMan{&camera};
 
 	glfwSetWindowUserPointer(window, &camera);
 
