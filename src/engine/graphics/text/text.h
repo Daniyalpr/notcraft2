@@ -1,6 +1,7 @@
 #pragma once
-#include "config.h"
-#include "shaders/textShaders.h"
+#include "engine/window/config.h"
+#include "engine/graphics/shaders/textShaders.h"
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>

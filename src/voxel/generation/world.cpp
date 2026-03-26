@@ -1,4 +1,5 @@
 #include "world.h"
+
 #include <libnoise/noise.h>
 #include <ctime>
 World::World(float freq, int octaveCount, int seed){

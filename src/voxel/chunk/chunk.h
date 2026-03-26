@@ -1,10 +1,9 @@
 #pragma once
-#include "block.h"
-#include "camera.h"
-#include "colors.h"
-#include "world.h"
-#include "mesh.h"
-#include "config.h"
+#include "voxel/block/block.h"
+#include "engine/camera.h"
+#include "voxel/generation/world.h"
+#include "engine/graphics/mesh.h"
+
 #include <vector>
 #include <unordered_map>
 #include <utility>

@@ -1,9 +1,9 @@
 #include "chunk.h"
-#include "colors.h"
-#include "world.h"
-#include "block.h"
-#include "mesh.h"
-#include "config.h"
+#include "voxel/generation/world.h"
+#include "voxel/block/block.h"
+#include "engine/graphics/mesh.h"
+#include "engine/window/config.h"
+
 #include <vector>
 #include <map>
 #include <utility>

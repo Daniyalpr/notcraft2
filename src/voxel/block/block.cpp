@@ -1,7 +1,8 @@
-#include "config.h"
+#include "voxel/block/block_config.h"
 #include "block.h"
-#include "colors.h"
-#include "mesh.h"
+#include "utils/colors.h"
+#include "engine/graphics/mesh.h"
+
 #include <unordered_map>
 #include <vector>
 
@@ -53,12 +54,12 @@ Block::Block(int id, bool isVisible, int x, int y, int z){
 }
 
 void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
-	float left = x - config::blockSize/2;
-        float right = x + config::blockSize/2;
-        float top = y + config::blockSize/2;
-        float bottom = y - config::blockSize/2;
-        float front = z + config::blockSize/2;
-        float back = z - config::blockSize/2;
+	float left = x - BlockConfig::BLOCK_SIZE/2;
+        float right = x + BlockConfig::BLOCK_SIZE/2;
+        float top = y + BlockConfig::BLOCK_SIZE/2;
+        float bottom = y - BlockConfig::BLOCK_SIZE/2;
+        float front = z + BlockConfig::BLOCK_SIZE/2;
+        float back = z - BlockConfig::BLOCK_SIZE/2;
 
 	std::vector<float> faceData;
 	switch(face){

@@ -1,6 +1,5 @@
 #pragma once
 #include <libnoise/noise.h>
-#include <ctime>
 class World{
 	private:
 		noise::module::Perlin perlin;

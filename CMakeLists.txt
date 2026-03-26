@@ -11,15 +11,16 @@ find_package(glm REQUIRED)
 
 add_executable(notcraft
        	src/main.cpp
-	src/mesh.cpp
-	src/geometry.cpp
-	src/camera.cpp
-	src/text.cpp
-	src/block.cpp
-	src/chunk.cpp
-	src/world.cpp
+	src/engine/graphics/mesh.cpp
+	src/utils/geometry.cpp
+	src/engine/camera.cpp
+	src/engine/graphics/text/text.cpp
+	src/voxel/block/block.cpp
+	src/voxel/chunk/chunk.cpp
+	src/voxel/generation/world.cpp
 )
 
+target_include_directories(notcraft PRIVATE src)
 target_link_libraries(notcraft
 	PRIVATE
 	OpenGL::GL
@@ -27,4 +28,5 @@ target_link_libraries(notcraft
 	glfw
 	noise
 )
+
 

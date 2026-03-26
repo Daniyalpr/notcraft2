@@ -23,7 +23,7 @@ unsigned int loadTexture(){
 
 	int width, height, numChannels;
 	stbi_set_flip_vertically_on_load(true);
-	unsigned char *imgData = stbi_load("../resources/textures/texture_atlas_256.png", &width, &height, &numChannels, 4);
+	unsigned char *imgData = stbi_load("../src/voxel/assets/textures/texture_atlas_256.png", &width, &height, &numChannels, 4);
 	if (numChannels == 4) {
 	    format = GL_RGBA;
 	    internalFormat = GL_RGBA8;

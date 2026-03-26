@@ -1,8 +1,6 @@
 #pragma once
-#include "config.h"
-#include "colors.h"
-#include "mesh.h"
 #include <unordered_map>
+
 #include <vector>
 #include <cstdint>
 enum class BlockFace:uint8_t {
