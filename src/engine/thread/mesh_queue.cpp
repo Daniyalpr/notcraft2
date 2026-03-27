@@ -1,6 +1,6 @@
 #include  "mesh_queue.h"
 
-#include  "utils/mesh_dtype.h"
+#include  "utils/types.h"
 
 #include <queue>
 #include <mutex>
@@ -17,5 +17,6 @@ bool MeshQueue::tryPop(MeshData &buffer){
 }
 
 bool MeshQueue::empty(){
+	std::scoped_lock lock(mtx);
 	return q.empty();
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils/color_dtype.h"
+#include "utils/types.h"
 #include <string>
 
 struct WindowConfig {

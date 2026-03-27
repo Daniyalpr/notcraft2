@@ -10,8 +10,8 @@
 #include "voxel/generation/world.h"
 #include "voxel/block/block.h"
 #include "utils/geometry.h"
-#include "utils/color_dtype.h"
-#include "utils/mesh_dtype.h"
+#include "utils/types.h"
+#include "utils/types.h"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>

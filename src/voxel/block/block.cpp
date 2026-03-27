@@ -1,6 +1,5 @@
 #include "voxel/block/block_config.h"
 #include "block.h"
-#include "utils/colors.h"
 
 #include <unordered_map>
 #include <vector>

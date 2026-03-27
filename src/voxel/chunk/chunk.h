@@ -35,10 +35,10 @@ class Chunk {
 
 class ChunkGenerator {
 	public:
-                std::unordered_map<std::pair<int, int>, std::unique_ptr<Chunk>, hashFunc> chunks;
+        std::unordered_map<std::pair<int, int>, std::unique_ptr<Chunk>, hashFunc> chunks;
 		std::queue<std::pair<int, int>> newChunks;
 		World world{.004f, 6};
-                ChunkGenerator();
+        ChunkGenerator();
 		void updateChunks();
-                bool blockExists(int x, int z, int y);
+        bool blockExists(int x, int z, int y);
 };

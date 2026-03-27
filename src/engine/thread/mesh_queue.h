@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils/mesh_dtype.h"
+#include "utils/types.h"
 
 #include <vector>
 #include <queue>
