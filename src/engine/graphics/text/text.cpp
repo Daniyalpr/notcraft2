@@ -13,7 +13,7 @@
 Text::Text(std::string text, float xpos, float ypos, float width, float height){
         std::vector<char> buffer(64000);
         this->num_quads = stb_easy_font_print(xpos, ypos, (char*)text.c_str(), NULL, buffer.data(), buffer.size());
-	this->text = text;
+	    this->text = text;
         std::vector<unsigned int> indices(num_quads * 6);
         for(int i = 0; i < num_quads; i++){
                 indices[6 * i + 0] = 4 * i + 0;
@@ -26,7 +26,7 @@ Text::Text(std::string text, float xpos, float ypos, float width, float height){
 
 	glGenVertexArrays(1, &VAO);
 	glGenBuffers(1, &VBO);
-        glGenBuffers(1, &EBO);
+    glGenBuffers(1, &EBO);
 	glBindVertexArray(VAO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
@@ -56,21 +56,21 @@ Text::Text(std::string text, float xpos, float ypos, float width, float height){
 }
 
 unsigned int Text::build_shader(){
-	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vertexShader, 1, &textVertexShaderSource, NULL);
-        glCompileShader(vertexShader);
+    unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &textVertexShaderSource, NULL);
+    glCompileShader(vertexShader);
 	GLint success;
 	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
 
-        unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fragmentShader, 1, &textFragmentShaderSource, NULL);
-        glCompileShader(fragmentShader);
+    unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &textFragmentShaderSource, NULL);
+    glCompileShader(fragmentShader);
 	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
 
-        unsigned int shaderProgram = glCreateProgram();
-        glAttachShader(shaderProgram, vertexShader);
-        glAttachShader(shaderProgram, fragmentShader);
-        glLinkProgram(shaderProgram);
+    unsigned int shaderProgram = glCreateProgram();
+    glAttachShader(shaderProgram, vertexShader);
+    glAttachShader(shaderProgram, fragmentShader);
+    glLinkProgram(shaderProgram);
 	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
 
 	glDeleteShader(vertexShader);
