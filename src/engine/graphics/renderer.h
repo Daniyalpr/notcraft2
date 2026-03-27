@@ -8,5 +8,5 @@ class Renderer {
 		Shader *shader;
 	public:
 		Renderer(Shader *shader, Texture *texture, std::string textureUniform);
-		void render(unsigned int VAO, int numIndices);
+		void render(unsigned int VAO, unsigned int numIndices);
 };

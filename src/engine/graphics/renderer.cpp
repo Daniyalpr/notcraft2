@@ -13,7 +13,7 @@ Renderer::Renderer(Shader *shader, Texture *texture, std::string textureUniform)
 	shader->setInt(textureUniform, 0);
 }
 
-void Renderer::render(unsigned int VAO, int numIndices){
+void Renderer::render(unsigned int VAO, unsigned int numIndices){
 	/**
 	 * Draws triangle.
 	 * Expects using EBO with zero start offset.
@@ -23,5 +23,6 @@ void Renderer::render(unsigned int VAO, int numIndices){
 	glActiveTexture(GL_TEXTURE0);
        	glBindTexture(GL_TEXTURE_2D, texture->textureID);
 
+	glBindVertexArray(VAO);
 	glDrawElements(GL_TRIANGLES, numIndices, GL_UNSIGNED_INT, 0);
 }
