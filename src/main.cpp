@@ -1,15 +1,16 @@
 #include "engine/window/config.h"
+#include "engine/window/window.h"
+#include "engine/graphics/renderer.h"
 #include "engine/graphics/mesh.h"
+#include "engine/graphics/text/text.h"
+#include "engine/graphics/shaders/shader.h"
+#include "engine/graphics/texture/texture.h"
+#include "engine/camera.h"
 #include "voxel/chunk/chunk.h"
 #include "voxel/generation/world.h"
-#include "engine/camera.h"
 #include "voxel/block/block.h"
-#include "engine/graphics/text/text.h"
-#include "engine/graphics/shaders/vShader.h"
-#include "engine/graphics/shaders/fragShader.h"
 #include "utils/geometry.h"
-#include "utils/colors.h"
-#include "engine/graphics/texture_utils.h"
+#include "utils/color_dtype.h"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -86,110 +87,41 @@ void mouse_callback(GLFWwindow *window, double xpos, double ypos){
 }
 
 int main(){
-	if(!glfwInit()){
-		std::cout << "Failed to launch glfw!" << std::endl;
-		return -1;
-	}
+	Window win{windowConf};
 
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-	GLFWwindow* window = glfwCreateWindow(config::screenW, config::screenH, "Hello, world", NULL, NULL);
-	if(!window){
-		std::cout << "Failed to create window!" << std::endl;
-		return -1;
-	}
-
-	glfwMakeContextCurrent(window);
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-
-	std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
-	glewExperimental = GL_TRUE;
-	GLenum err = glewInit();
-
-	glViewport(0, 0, config::screenW, config::screenH);
-	glClearColor(0.47f, 0.65f, 1.f, 1.0f);
-
-	// Loading shaders
-	GLint success;
-	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-	glCompileShader(vertexShader);
-
-	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-	if(!success){
-		std::cout << "Couldn't build vertex shader\n";
-	}
-
-	unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-	glCompileShader(fragmentShader);
-
-	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-	if(!success){
-		std::cout << "Couln't build frag shader\n";
-	}
-
-	unsigned int shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
-
-	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-	if(!success){
-		std::cout << "Couln't link frag shader\n";
-	}
-
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
-
-	glUseProgram(shaderProgram);
-	unsigned int viewLoc = glGetUniformLocation(shaderProgram, "view");
-	unsigned int projLoc = glGetUniformLocation(shaderProgram, "projection");
-	unsigned int texLoc = glGetUniformLocation(shaderProgram, "ourTexture");
-	glUniform1i(texLoc, 0); // Set it to GL_TEXTURE0
-	
-	//Loading Texture
-	unsigned int atlasTextureID = loadTexture();
+	Shader shader{"../src/engine/graphics/shaders/vertex.glsl", "../src/engine/graphics/shaders/fragment.glsl"};
+	Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
+	Renderer rend{&shader, &tex1, "ourTexture"};
 
 	// Game objects
 	Camera camera{{0, 80, 0}};
 
 	ChunkManager chunkMan{&camera};
 
-	glfwSetWindowUserPointer(window, &camera);
+	glfwSetWindowUserPointer(win.window, &camera);
 
 	// Keyboard input
-	glfwSetKeyCallback(window, key_callback);
+	glfwSetKeyCallback(win.window, key_callback);
 	// Mouse inputs
-	glfwSetCursorPosCallback(window, mouse_callback);
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPosCallback(win.window, mouse_callback);
+	glfwSetInputMode(win.window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 	glEnable(GL_DEPTH_TEST);
 
 	float lastFrame = 0.f;
 	int fps = 0;
 
-	if (texLoc == -1) {
-    		std::cerr << "WARNING: uniform 'ourTexture' not found in shader\n";
-	}
-	if(atlasTextureID == 0){
-		std::cout << "Atlas Texture ID is zero!\n";
-	}
-
-	// Create projection matrix
         glm::mat4 projectionMat = glm::mat4(1.0f);
         projectionMat = glm::perspective(
 			glm::radians(45.0f), 
-			(float)config::screenW/(float)config::screenH,
+			(float)windowConf.width/(float)windowConf.height,
 		       	0.1f, 
 			100.f);
-	// Pass projection matrix
-	glUseProgram(shaderProgram);
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projectionMat));
+
+	shader.use();
+	shader.setMat4("projection", glm::value_ptr(projectionMat), false);
 	
-	while(!glfwWindowShouldClose(window)){
+	while(!glfwWindowShouldClose(win.window)){
 		float current_frame = glfwGetTime();
 		deltaTime = current_frame - lastFrame;
 		lastFrame = current_frame;
@@ -197,16 +129,16 @@ int main(){
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glfwPollEvents();
-		process_input(window, camera);
+		process_input(win.window, camera);
 
 		// Pass uniforms
-		glUseProgram(shaderProgram);
+		shader.use();
 		camera.update_view_mat();
-		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.viewMat));
+		shader.setMat4("view", glm::value_ptr(camera.viewMat), false);
 		
-		glUseProgram(shaderProgram);
+		shader.use();
 		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, atlasTextureID);
+		glBindTexture(GL_TEXTURE_2D, tex1.textureID);
 		chunkMan.draw();
 
 		if(debug_mode){
@@ -227,10 +159,8 @@ int main(){
 			text2_obj.draw();
 		}
 
-		glfwSwapBuffers(window);
+		glfwSwapBuffers(win.window);
 	}
-	glDeleteProgram(shaderProgram);
-	glDeleteTextures(1, &atlasTextureID);
 	glfwTerminate();
 	return 0;
 }

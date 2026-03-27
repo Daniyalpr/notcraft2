@@ -46,7 +46,7 @@ Text::Text(std::string text, float xpos, float ypos, float width, float height){
 
 	// Create projection matrix
 	glm::mat4 projectionMat = glm::ortho(
-			0.f, (float)config::screenW, (float)config::screenH, 0.f
+			0.f, (float)windowConf.width, (float)windowConf.height, 0.f
 		  );
 	glm::mat4 modelMat = glm::mat4(1.0f);
 	modelMat = glm::scale(modelMat, glm::vec3(width, height, 1.f));
