@@ -2,13 +2,13 @@
 #include "voxel/block/block.h"
 #include "engine/camera.h"
 #include "voxel/generation/world.h"
-#include "engine/graphics/mesh.h"
 
 #include <vector>
+#include <queue>
 #include <unordered_map>
 #include <utility>
 #include <memory>
-class ChunkManager;
+class ChunkGenerator;
 struct hashFunc {
 	std::size_t operator()(const std::pair<int, int> &p) const{
 		std::hash<int> hasher{};
@@ -20,29 +20,25 @@ struct hashFunc {
 class Chunk {
 	private:
 		World *world;
-		ChunkManager *chunkMan;
-		Mesh mesh{};
-		unsigned int VBO, EBO, VAO;
+		ChunkGenerator *chunkMan;
 		void genBlocksByHeight(int x, int z);
 		void destroyBlocks();
 	public:
 		std::vector<Block> blocks;
-		void updateVBO();
+		unsigned int getVerticesData(std::vector<float> &buffer);
+		void getIndicesData(std::vector<unsigned int> &buffer, int numFaces);
 		float xpos, zpos;	
-		Chunk();
-		Chunk(float xpos, float zpos, World *world, ChunkManager *chunkMan);
-		void draw();
+		Chunk() = default;
+		Chunk(int xpos, int zpos, World *world, ChunkGenerator *chunkMan);
 		void destroy();
 };
 
-class ChunkManager {
-        private:
-                std::unordered_map<std::pair<int, int>, std::unique_ptr<Chunk>, hashFunc> chunks;
-		Camera *camera;
+class ChunkGenerator {
 	public:
+                std::unordered_map<std::pair<int, int>, std::unique_ptr<Chunk>, hashFunc> chunks;
+		std::queue<std::pair<int, int>> newChunks;
 		World world{.004f, 6};
-                ChunkManager(Camera *camera);
+                ChunkGenerator();
 		void updateChunks();
-                void draw();
                 bool blockExists(int x, int z, int y);
 };

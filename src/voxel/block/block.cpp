@@ -1,7 +1,6 @@
 #include "voxel/block/block_config.h"
 #include "block.h"
 #include "utils/colors.h"
-#include "engine/graphics/mesh.h"
 
 #include <unordered_map>
 #include <vector>
@@ -47,10 +46,6 @@ Block::Block(int id, bool isVisible, int x, int y, int z){
 	this->x = x;
 	this->y = y;
 	this->z = z;
-
-	this->fUV = faceTexUV[id];
-	this->tUV = topTexUV[id];
-	this->bUV = bottomTexUV[id];
 }
 
 void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
@@ -61,6 +56,9 @@ void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
         float front = z + BlockConfig::BLOCK_SIZE/2;
         float back = z - BlockConfig::BLOCK_SIZE/2;
 
+	this->fUV = faceTexUV[id];
+	this->tUV = topTexUV[id];
+	this->bUV = bottomTexUV[id];
 	std::vector<float> faceData;
 	switch(face){
 		case BlockFace::South:

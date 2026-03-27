@@ -27,6 +27,6 @@ class Block {
 		std::vector<float> bUV;
 		std::vector<float> fUV;
 		Block();
-                Block(int id, bool isVisible, int x, int y, int z);
+        Block(int id, bool isVisible, int x, int y, int z);
 		void writeFaceData(std::vector<float> &buffer, BlockFace face);
 };
