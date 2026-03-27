@@ -12,11 +12,11 @@ find_package(glm REQUIRED)
 add_executable(notcraft
        	src/main.cpp
 	src/utils/geometry.cpp
-	src/engine/graphics/mesh.cpp
 	src/engine/graphics/text/text.cpp
 	src/engine/graphics/shaders/shader.cpp
 	src/engine/graphics/texture/texture.cpp
 	src/engine/graphics/renderer.cpp
+	src/engine/thread/mesh_queue.cpp
 	src/engine/camera.cpp
 	src/engine/window/window.cpp
 	src/voxel/block/block.cpp
