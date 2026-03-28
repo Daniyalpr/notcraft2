@@ -39,7 +39,7 @@ class ChunkGenerator {
 	public:
         std::unordered_map<glm::ivec3, std::unique_ptr<Chunk>, hashFunc> chunks;
 		std::queue<glm::ivec3> newChunks;
-		World world{.004f, 6};
+		World world{.007f, 6};
         ChunkGenerator();
 		void updateChunks();
         bool blockExists(glm::ivec3 blockPosition);
