@@ -18,7 +18,7 @@ bool ChunkDeleteQueue::tryPop(Position &buffer){
     return true;
 }
 
-bool empty(){
+bool ChunkDeleteQueue::empty(){
     std::scoped_lock lock(mtx);
     return q.empty();
 }
