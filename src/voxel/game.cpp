@@ -39,7 +39,7 @@ Game::Game() :
     glEnable(GL_DEPTH_TEST);
 
     glm::mat4 projectionMat = glm::mat4(1.0f);
-    projectionMat = glm::perspective(glm::radians(45.0f),(float)window.config.width/(float)window.config.height, 0.1f, 100.f);
+    projectionMat = glm::perspective(glm::radians(45.0f),(float)window.config.width/(float)window.config.height, 0.1f, 300.f);
 
     shader.use();
     shader.setMat4("projection", glm::value_ptr(projectionMat), false);
