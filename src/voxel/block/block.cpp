@@ -60,58 +60,72 @@ void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
 	this->tUV = topTexUV[id];
 	this->bUV = bottomTexUV[id];
 	std::vector<float> faceData;
+
+    float topLight = 1.0f;
+    float eastLight = 0.85f;
+    float southLight = 0.7f;
+    float westLight = 0.55f;
+    float northLight = 0.5f;
+    float bottomLight = 0.2f;
 	switch(face){
 		case BlockFace::South:
 			// Front / South
-			faceData = 
-			{left, bottom, front, fUV[0], fUV[1],
-                	right, bottom, front, fUV[0]+texOffset, fUV[1],
-                	right, top, front, fUV[0]+texOffset, fUV[1]+texOffset,
-                	left, top, front, fUV[0], fUV[1]+texOffset};
+			faceData = {
+                left, bottom, front, fUV[0], fUV[1], southLight,
+                right, bottom, front, fUV[0]+texOffset, fUV[1], southLight,
+                right, top, front, fUV[0]+texOffset, fUV[1]+texOffset, southLight,
+                left, top, front, fUV[0], fUV[1]+texOffset, southLight
+            };
 			break;
 
 		case BlockFace::East:
-                	// Right / East
-			faceData = 
-			{right, bottom, front, fUV[0], fUV[1],
-                	right, bottom, back, fUV[0]+texOffset, fUV[1],
-                	right, top, back, fUV[0]+texOffset, fUV[1]+texOffset,
-                	right, top, front, fUV[0], fUV[1]+texOffset};
+
+            // Right / East
+			faceData = {
+                right, bottom, front, fUV[0], fUV[1], eastLight,
+                right, bottom, back, fUV[0]+texOffset, fUV[1], eastLight,
+                right, top, back, fUV[0]+texOffset, fUV[1]+texOffset, eastLight,
+                right, top, front, fUV[0], fUV[1]+texOffset, eastLight
+            };
 			break;
 		case BlockFace::North:
-                	// Back / North
-			faceData = 
-			{left, bottom, back, fUV[0], fUV[1],
-                	right, bottom, back, fUV[0]+texOffset, fUV[1],
-                	right, top, back, fUV[0]+texOffset, fUV[1]+texOffset,
-                	left, top, back, fUV[0], fUV[1]+texOffset};
+            // Back / North
+			faceData = {
+                left, bottom, back, fUV[0], fUV[1], northLight,
+                right, bottom, back, fUV[0]+texOffset, fUV[1], northLight,
+                right, top, back, fUV[0]+texOffset, fUV[1]+texOffset, northLight,
+                left, top, back, fUV[0], fUV[1]+texOffset, northLight
+            };
 			break;
 
 		case BlockFace::West:
-                	// Left / West
-			faceData = 
-			{left, bottom, front, fUV[0], fUV[1],
-                	left, bottom, back, fUV[0]+texOffset, fUV[1],
-                	left, top, back, fUV[0]+texOffset, fUV[1]+texOffset,
-                	left, top, front, fUV[0], fUV[1]+texOffset};
+            // Left / West
+			faceData = {
+                left, bottom, front, fUV[0], fUV[1], westLight,
+                left, bottom, back, fUV[0]+texOffset, fUV[1], westLight,
+                left, top, back, fUV[0]+texOffset, fUV[1]+texOffset, westLight,
+                left, top, front, fUV[0], fUV[1]+texOffset, westLight
+            };
 			break;
 
 		case BlockFace::Top:
-                	// Top
-			faceData = 
-			{left, top, front, tUV[0], tUV[1],
-                	left, top, back, tUV[0]+texOffset, tUV[1],
-                	right, top, back, tUV[0]+texOffset, tUV[1]+texOffset,
-                	right, top, front, tUV[0], tUV[1]+texOffset};
+            // Top
+			faceData = {
+                left, top, front, tUV[0], tUV[1], topLight,
+                left, top, back, tUV[0]+texOffset, tUV[1], topLight,
+                right, top, back, tUV[0]+texOffset, tUV[1]+texOffset, topLight,
+                right, top, front, tUV[0], tUV[1]+texOffset, topLight
+            };
 			break;
 
 		case BlockFace::Bottom:
-                	// Bottom
-			faceData = 
-			{left, bottom, front, bUV[0], bUV[1],
-                	left, bottom, back, bUV[0]+texOffset, bUV[1],
-                	right, bottom, back, bUV[0]+texOffset, bUV[1]+texOffset,
-                	right, bottom, front, bUV[0], bUV[1]+texOffset};
+            // Bottom
+			faceData = {
+                left, bottom, front, bUV[0], bUV[1], bottomLight,
+                left, bottom, back, bUV[0]+texOffset, bUV[1], bottomLight,
+                right, bottom, back, bUV[0]+texOffset, bUV[1]+texOffset, bottomLight,
+                right, bottom, front, bUV[0], bUV[1]+texOffset, bottomLight
+            };
 			break;
 	}
 
