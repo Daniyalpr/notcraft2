@@ -9,7 +9,7 @@ void frameBufferSizeCallback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
 }
 
-Window::Window(WindowConfig windowConfig){
+Window::Window(WindowConfig windowConfig) : config(windowConfig){
 
 	if(!glfwInit()){
                 std::cerr << "Failed to launch glfw!" << std::endl;
@@ -19,20 +19,20 @@ Window::Window(WindowConfig windowConfig){
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-        this->window = glfwCreateWindow(windowConfig.width, windowConfig.height, windowConfig.title.c_str(), NULL, NULL);
+        this->pointer = glfwCreateWindow(config.width, config.height, config.title.c_str(), NULL, NULL);
 
-        if(!window){
-                std::cerr << "Failed to create window!" << std::endl;
+        if(!pointer){
+                std::cerr << "Failed to create pointer!" << std::endl;
         }
 
-        glfwMakeContextCurrent(window);
-        glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
+        glfwMakeContextCurrent(pointer);
+        glfwSetFramebufferSizeCallback(pointer, frameBufferSizeCallback);
 
         std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
         glewExperimental = GL_TRUE;
         GLenum err = glewInit();
 
-        glViewport(0, 0, windowConfig.width, windowConfig.height);
-        glClearColor(windowConfig.backColor.R, windowConfig.backColor.G, windowConfig.backColor.B, windowConfig.backColor.A);
+        glViewport(0, 0, config.width, config.height);
+        glClearColor(config.backColor.R, config.backColor.G, config.backColor.B, config.backColor.A);
 
 }

@@ -22,6 +22,9 @@ add_executable(notcraft
 	src/voxel/block/block.cpp
 	src/voxel/chunk/chunk.cpp
 	src/voxel/generation/world.cpp
+	src/voxel/player/player.cpp
+    src/voxel/IO/input.cpp
+    src/voxel/game.cpp
 )
 
 target_include_directories(notcraft PRIVATE src)

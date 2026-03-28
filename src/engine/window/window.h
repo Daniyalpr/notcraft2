@@ -6,6 +6,7 @@
 
 class Window {
 	public:
-		GLFWwindow *window;
+        WindowConfig config;
+		GLFWwindow *pointer;
 		Window(WindowConfig windowConfig);
 };

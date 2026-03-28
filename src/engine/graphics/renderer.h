@@ -7,6 +7,7 @@ class Renderer {
 		Texture *texture;
 		Shader *shader;
 	public:
+        Renderer() = default;
 		Renderer(Shader *shader, Texture *texture, std::string textureUniform);
 		void render(unsigned int VAO, unsigned int numIndices);
 };
