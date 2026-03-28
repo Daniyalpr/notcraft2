@@ -1,6 +1,8 @@
 #include "voxel/block/block_config.h"
 #include "block.h"
 
+#include <glm/glm.hpp>
+
 #include <unordered_map>
 #include <vector>
 
@@ -39,21 +41,20 @@ Block::Block(){
 	this->id = 0;
 	this->isVisible = false;
 }
-Block::Block(int id, bool isVisible, int x, int y, int z){
-	this->id = id;
-	this->isVisible = isVisible;
-	this->x = x;
-	this->y = y;
-	this->z = z;
+Block::Block(int id, bool isVisible, glm::ivec3 position) :
+    id(id),
+    isVisible(isVisible),
+    pos(position)
+{
 }
 
 void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
-	float left = x - BlockConfig::BLOCK_SIZE/2;
-        float right = x + BlockConfig::BLOCK_SIZE/2;
-        float top = y + BlockConfig::BLOCK_SIZE/2;
-        float bottom = y - BlockConfig::BLOCK_SIZE/2;
-        float front = z + BlockConfig::BLOCK_SIZE/2;
-        float back = z - BlockConfig::BLOCK_SIZE/2;
+	float left = pos.x - BlockConfig::BLOCK_SIZE/2;
+    float right = pos.x + BlockConfig::BLOCK_SIZE/2;
+    float top = pos.y + BlockConfig::BLOCK_SIZE/2;
+    float bottom = pos.y - BlockConfig::BLOCK_SIZE/2;
+    float front = pos.z + BlockConfig::BLOCK_SIZE/2;
+    float back = pos.z - BlockConfig::BLOCK_SIZE/2;
 
 	this->fUV = faceTexUV[id];
 	this->tUV = topTexUV[id];

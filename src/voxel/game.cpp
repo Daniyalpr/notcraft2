@@ -130,7 +130,7 @@ void Game::chunkWorker(){
             std::vector<float> vertices;
             std::vector<unsigned int> indices;
 
-            std::pair<int, int> pos = chunkGenerator.newChunks.front();
+            glm::ivec3 pos = chunkGenerator.newChunks.front();
 
             int numFaces = chunkGenerator.chunks.at(pos)->getVerticesData(vertices);
             chunkGenerator.chunks.at(pos)->getIndicesData(indices, numFaces);

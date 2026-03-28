@@ -1,6 +1,7 @@
 #pragma once
-#include <unordered_map>
+#include <glm/glm.hpp>
 
+#include <unordered_map>
 #include <vector>
 #include <cstdint>
 enum class BlockFace:uint8_t {
@@ -21,12 +22,12 @@ class Block {
         public:
 		int id;
 		bool isVisible;
-		int x; int y; int z;
-                std::vector<float> color;
+        glm::ivec3 pos;
+        std::vector<float> color;
 		std::vector<float> tUV;
 		std::vector<float> bUV;
 		std::vector<float> fUV;
 		Block();
-        Block(int id, bool isVisible, int x, int y, int z);
+        Block(int id, bool isVisible, glm::ivec3 position);
 		void writeFaceData(std::vector<float> &buffer, BlockFace face);
 };
