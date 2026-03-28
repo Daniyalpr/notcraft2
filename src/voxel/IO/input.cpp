@@ -20,10 +20,14 @@ void GameInput::keyCallback(GLFWwindow *window, int key, int scancode, int actio
     }
 }
 void GameInput::process(GLFWwindow *window){
+    
+    if(glfwGetKey(game->window.pointer, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS){
+        game->player.boost = !game->player.boost;
+    }
     if(glfwGetKey(game->window.pointer, GLFW_KEY_SPACE) == GLFW_PRESS){
         game->player.moveUpward();
     }
-    if(glfwGetKey(game->window.pointer, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS){
+    if(glfwGetKey(game->window.pointer, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS){
         game->player.moveDownward();
     }
     if(glfwGetKey(game->window.pointer, GLFW_KEY_W) == GLFW_PRESS){

@@ -91,8 +91,8 @@ void Chunk::destroyBlocks(){
 }
 
 ChunkGenerator::ChunkGenerator(){
-        for(int i = 0; i < 5; i++){
-                for(int j = 0; j < 5; j++){
+        for(int i = 0; i < 12; i++){
+                for(int j = 0; j < 12; j++){
                     glm::ivec3 chunkPos{i*16, 0, j*16};
                     chunks.emplace(chunkPos, std::make_unique<Chunk>(chunkPos, &world, this));
 			        newChunks.push(chunkPos);

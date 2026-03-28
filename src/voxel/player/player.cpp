@@ -16,7 +16,7 @@ Player::Player(glm::vec3 startPosition, Game *game) :
 void Player::moveRight(){
     glm::vec3 rightDirection = glm::normalize(glm::cross(camera.front, glm::vec3(0.f, 1.f, 0.f)));
 
-    glm::vec3 move = speed * game->deltaTime * rightDirection;
+    glm::vec3 move = speed * game->deltaTime * rightDirection * ((boost) ? boostValue : 1);
     position += move;
     this->camera.position += move;
 };
@@ -24,35 +24,35 @@ void Player::moveRight(){
 void Player::moveLeft(){
     glm::vec3 leftDirection = glm::normalize(glm::cross(glm::vec3(0.f, 1.f, 0.f), camera.front));
 
-    glm::vec3 move = speed * game->deltaTime * leftDirection;
+    glm::vec3 move = speed * game->deltaTime * leftDirection * ((boost) ? boostValue : 1);
     position += move;
     this->camera.position += move;
 };
 
 
 void Player::moveForward(){
-    glm::vec3 move = speed * game->deltaTime * camera.front;
+    glm::vec3 move = speed * game->deltaTime * camera.front * ((boost) ? boostValue : 1);
     position += move;
     this->camera.position += move;
 };
 
 
 void Player::moveBackward(){
-    glm::vec3 move = speed * game->deltaTime * -camera.front;
+    glm::vec3 move = speed * game->deltaTime * -camera.front * ((boost) ? boostValue : 1);
     position += move;
     this->camera.position += move;
 };
 
 
 void Player::moveUpward(){
-    float move = speed * game->deltaTime;
+    float move = speed * game->deltaTime * ((boost) ? boostValue : 1);
     position.y += move;
     this->camera.position.y += move;
 };
 
 void Player::moveDownward(){
     float move = -speed * game->deltaTime;
-    position.y += move;
+    position.y += move * ((boost) ? boostValue : 1);
     this->camera.position.y += move;
 };
 
