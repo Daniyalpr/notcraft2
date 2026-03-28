@@ -62,10 +62,10 @@ void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
 	std::vector<float> faceData;
 
     float topLight = 1.0f;
-    float eastLight = 0.85f;
-    float southLight = 0.7f;
-    float westLight = 0.55f;
-    float northLight = 0.5f;
+    float eastLight = 0.95f;
+    float southLight = 0.8f;
+    float westLight = 0.75f;
+    float northLight = 0.6f;
     float bottomLight = 0.2f;
 	switch(face){
 		case BlockFace::South:
