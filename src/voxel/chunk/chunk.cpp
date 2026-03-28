@@ -25,7 +25,7 @@ void Chunk::genBlocksByHeight(int x, int z){
 	int h = this->world->gen(x, z);
 	for(int i = 0; i < h; i++){
 		int idx = getBlockIndex({x, i, z});
-		blocks.at(idx) = Block(4, true, {x, i, z});
+		blocks.at(idx) = Block(1, true, {x, i, z});
 	}
 }
 
