@@ -39,7 +39,7 @@ class Game {
 	std::unordered_set<glm::ivec3, iVec3Hasher> desiredChunks;
 	std::unordered_map<glm::ivec3, float , iVec3Hasher> pendingChunks; // Key = chunk positin, val = chunk distance
 	std::mutex mtx;
-	int renderDistance = 20;
+	int renderDistance = 14;
 
         Shader shader{
                 "../src/engine/graphics/shaders/vertex.glsl",

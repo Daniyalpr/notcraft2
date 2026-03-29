@@ -1,11 +1,14 @@
 #pragma once
-#include <libnoise/noise.h>
-class World{
+
+#include "voxel/generation/noise.h"
+
+class World {
 	private:
-		noise::module::Perlin perlin;
+		Noise base;
+		Noise hill;
+		Noise mountain;
+		int seed;
 	public:
-		World();
-		World(float freq, int octaveCount, int seed);
-		World(float freq, int octaveCount);
-		int gen(double x, double y);
+		World(int seed = 42);
+		int gen(double x, double z);
 };

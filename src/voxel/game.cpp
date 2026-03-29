@@ -100,7 +100,7 @@ void Game::run(){
 
 
         int chunkGenerated = 0;
-        while(chunkGenerated < 4){
+        while(chunkGenerated < 3){
             	ChunkMesh chunkMesh;
 		if(!finishedQueue.tryPop(chunkMesh)) break;
 		glm::ivec3 position = chunkMesh.position;
