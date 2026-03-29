@@ -12,11 +12,11 @@ World::World(float freq, int octaveCount, int seed){
 }
 
 World::World(){
-	perlin.SetFrequency(0.01f);      // Feature size
+	perlin.SetFrequency(0.005f);      // Feature size
     	perlin.SetLacunarity(2.0f);     // Freq multiplier per octave
-    	perlin.SetOctaveCount(4);      // Number of noise layers
-    	perlin.SetPersistence(0.5);    // Amplitude decrease per octave
-    	perlin.SetSeed(43);
+    	perlin.SetOctaveCount(6);      // Number of noise layers
+    	perlin.SetPersistence(0.65f);    // Amplitude decrease per octave
+    	perlin.SetSeed(0);
 }
 World::World(float freq, int octaveCount){
 	perlin.SetFrequency(freq);      // Feature size

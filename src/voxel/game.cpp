@@ -91,14 +91,16 @@ void Game::run(){
 		std::scoped_lock lock(mtx);
 		for(auto pos : desiredChunks){
 			if(activeChunks.count(pos) == 0 && pendingChunks.count(pos) == 0){
-				pendingChunks.insert(pos);
+				glm::vec3 d = player.position - (float)CHUNK_SIZE * glm::vec3(pos);
+				float dist = glm::dot(d, d);
+				pendingChunks.emplace(pos, dist);
 			}
 		}
 	}
 
 
         int chunkGenerated = 0;
-        while(chunkGenerated < 2){
+        while(chunkGenerated < 4){
             	ChunkMesh chunkMesh;
 		if(!finishedQueue.tryPop(chunkMesh)) break;
 		glm::ivec3 position = chunkMesh.position;
@@ -139,20 +141,23 @@ glm::ivec3 lastChunk;
 void Game::worker(){
 	while(true){
 		if(stopThread) break;
-		std::this_thread::sleep_for(std::chrono::milliseconds(10));
 		glm::ivec3 chunkPosition;
+		float chunkDist;
 		{
 			std::scoped_lock<std::mutex> lock(mtx);
 			if(pendingChunks.empty()){
 				continue;
 			}
-			chunkPosition = *pendingChunks.begin();
+			chunkPosition = pendingChunks.begin()->first;
+			chunkDist = pendingChunks.begin()->second;
 		}
 		Chunk currentChunk{chunkPosition};
 
 		ChunkMesh chunkData;
 		currentChunk.mesh(chunkData.mesh);
 		chunkData.position = chunkPosition;
+		chunkData.distance = chunkDist;
+
 		{
 			std::scoped_lock<std::mutex> lock(mtx);
 			finishedQueue.push(std::move(chunkData));

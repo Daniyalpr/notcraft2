@@ -7,10 +7,14 @@
 #include <vector>
 #include <queue>
 #include <mutex>
-
+struct ChunkCompare {
+	bool operator()(const ChunkMesh &a, const ChunkMesh &b){
+		return a.distance > b.distance;
+	}
+};
 class MeshQueue {
 	private:
-		std::queue<ChunkMesh> q;
+		std::priority_queue<ChunkMesh, std::vector<ChunkMesh>, ChunkCompare> q;
 		std::mutex mtx;
 	public:
 		MeshQueue() = default;

@@ -9,7 +9,7 @@ class Player {
     private:
         Game *game;
         float speed = 8.0f;
-        float boostValue = 3.0f;
+        float boostValue = 8.0f;
 
     public:
         glm::vec3 position;

@@ -37,9 +37,9 @@ class Game {
 	MeshQueue finishedQueue;
         std::unordered_map<glm::ivec3, ChunkBufferID, iVec3Hasher> activeChunks;
 	std::unordered_set<glm::ivec3, iVec3Hasher> desiredChunks;
-	std::unordered_set<glm::ivec3, iVec3Hasher> pendingChunks;
+	std::unordered_map<glm::ivec3, float , iVec3Hasher> pendingChunks; // Key = chunk positin, val = chunk distance
 	std::mutex mtx;
-	int renderDistance = 8;
+	int renderDistance = 20;
 
         Shader shader{
                 "../src/engine/graphics/shaders/vertex.glsl",

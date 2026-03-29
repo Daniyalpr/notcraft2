@@ -11,6 +11,7 @@ struct MeshData {
 struct ChunkMesh {
 	MeshData mesh;
 	glm::ivec3 position;
+	float distance;
 };
 
 struct Color {

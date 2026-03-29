@@ -11,7 +11,7 @@ void MeshQueue::push(ChunkMesh chunkData){
 bool MeshQueue::tryPop(ChunkMesh &buffer){
 	std::scoped_lock lock(mtx);
 	if(q.empty()) return false;
-	buffer = std::move(q.front());
+	buffer = std::move(q.top());
 	q.pop();
 	return true;
 }
