@@ -51,8 +51,8 @@ void Player::moveUpward(){
 };
 
 void Player::moveDownward(){
-    float move = -speed * game->deltaTime;
-    position.y += move * ((boost) ? boostValue : 1);
+    float move = -speed * game->deltaTime *((boost) ? boostValue : 1);
+    position.y += move;
     this->camera.position.y += move;
 };
 
