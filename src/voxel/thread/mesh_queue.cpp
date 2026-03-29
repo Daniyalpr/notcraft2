@@ -20,3 +20,4 @@ bool MeshQueue::empty(){
 	std::scoped_lock lock(mtx);
 	return q.empty();
 }
+

@@ -2,6 +2,8 @@
 
 #include "utils/types.h"
 
+#include <glm/glm.hpp>
+
 #include <vector>
 #include <queue>
 #include <mutex>

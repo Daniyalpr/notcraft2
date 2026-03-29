@@ -10,7 +10,11 @@
 #include "utils/hash_function.h"
 
 #include <vector>
+#include <unordered_map>
+#include <unordered_set>
+#include <queue>
 #include <thread>
+#include <mutex>
 #include <atomic>
 
 struct ChunkBufferID {
@@ -30,8 +34,13 @@ class Game {
         void stop();
 
     private:
-        ChunkGenerator chunkGenerator;
-        MeshQueue meshQueue;
+	MeshQueue finishedQueue;
+        std::unordered_map<glm::ivec3, ChunkBufferID, iVec3Hasher> activeChunks;
+	std::unordered_set<glm::ivec3, iVec3Hasher> desiredChunks;
+	std::unordered_set<glm::ivec3, iVec3Hasher> pendingChunks;
+	std::mutex mtx;
+	int renderDistance = 8;
+
         Shader shader{
                 "../src/engine/graphics/shaders/vertex.glsl",
                 "../src/engine/graphics/shaders/fragment.glsl"
@@ -44,6 +53,7 @@ class Game {
         std::atomic<bool> stopThread = false;
         std::thread chunkThread;
 
-        std::unordered_map<glm::ivec3, ChunkBufferID, iVec3Hasher> activeChunks;
-        void chunkWorker();
+        void worker();
+	std::tuple<unsigned int, unsigned int, unsigned int> uploadGPU(MeshData mesh);
+	void unloadGPU(unsigned int VBO, unsigned int VAO, unsigned int EBO);
 };

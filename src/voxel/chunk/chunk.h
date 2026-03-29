@@ -1,7 +1,8 @@
 #pragma once
 #include "voxel/block/block.h"
-#include "engine/camera.h"
+#include "voxel/core/config.h"
 #include "voxel/generation/world.h"
+#include "engine/camera.h"
 #include "utils/hash_function.h"
 
 #include <glm/glm.hpp>
@@ -11,29 +12,16 @@
 #include <unordered_map>
 #include <utility>
 #include <memory>
-class ChunkGenerator;
 class Chunk {
 	private:
-		World *world;
-		ChunkGenerator *chunkGenerator;
-		void genBlocksByHeight(int x, int z);
-		void destroyBlocks();
-	public:
+        	glm::ivec3 pos;
 		std::vector<int> blocks;
-		unsigned int getVerticesData(std::vector<float> &buffer);
-		void getIndicesData(std::vector<unsigned int> &buffer, int numFaces);
-        glm::ivec3 pos;
-		Chunk() = default;
-		Chunk(glm::ivec3 position, World *world, ChunkGenerator *chunkMan);
-		void destroy();
-};
-
-class ChunkGenerator {
+		World world;
+		void generate(int x, int z);
 	public:
-        std::unordered_map<glm::ivec3, std::unique_ptr<Chunk>, iVec3Hasher> chunks;
-		std::queue<glm::ivec3> newChunks;
-		World world{.007f, 6};
-        ChunkGenerator();
-		void updateChunks();
-        bool blockExists(glm::ivec3 blockPosition);
+		void mesh(MeshData &buffer);
+		Chunk() = default;
+		Chunk(glm::ivec3 position);
+		bool isBlock(glm::ivec3 position);
+		int getBlockIndex(glm::ivec3 pos, bool isLocalPos = true);
 };

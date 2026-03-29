@@ -11,6 +11,7 @@
 #include "voxel/player/player.h"
 #include "utils/geometry.h"
 #include "utils/types.h"
+#include "voxel/core/config.h"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -19,8 +20,11 @@
 
 #include <iostream>
 #include <unordered_map>
+#include <unordered_set>
 #include <mutex>
 #include <thread>
+#include <chrono>
+#include <queue>
 #include <atomic>
 #include <vector>
 
@@ -51,12 +55,13 @@ void Game::run(){
 
     float lastFrame = 0.f;
 
-    chunkThread = std::thread{&Game::chunkWorker, this};
+    chunkThread = std::thread{&Game::worker, this};
     while(running && !glfwWindowShouldClose(window.pointer)){
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
         fps = 1 / deltaTime;
+
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glfwPollEvents();
@@ -65,46 +70,51 @@ void Game::run(){
         shader.use();
         shader.setMat4("view", glm::value_ptr(player.camera.getViewMat()), false);
 
+	// Chunk Generation
+	glm::ivec3 playerChunk = {floor(player.position.x/CHUNK_SIZE), 0, floor(player.position.z/CHUNK_SIZE)};
+	desiredChunks.clear();
+	for(int x = playerChunk.x - renderDistance; x <= playerChunk.x + renderDistance; x++){
+		for(int z = playerChunk.z - renderDistance; z <= playerChunk.z + renderDistance; z++){
+			desiredChunks.insert({x, 0, z});
+		}
+	}
+	for(auto it = activeChunks.begin(); it != activeChunks.end(); ){
+		if(desiredChunks.count(it->first) == 0){
+			ChunkBufferID &ch = it->second;
+			unloadGPU(ch.VBO, ch.VAO, ch.EBO);
+			it = activeChunks.erase(it);
+		}else{
+			++it;
+		}
+	}
+	{
+		std::scoped_lock lock(mtx);
+		for(auto pos : desiredChunks){
+			if(activeChunks.count(pos) == 0 && pendingChunks.count(pos) == 0){
+				pendingChunks.insert(pos);
+			}
+		}
+	}
+
+
         int chunkGenerated = 0;
-        while(chunkGenerated < 2 && !meshQueue.empty()){
-         	unsigned int VAO, VBO, EBO;
-        	glGenVertexArrays(1, &VAO);
-
-            	glGenBuffers(1, &VBO);
-            	glGenBuffers(1, &EBO);
-
-            	glBindVertexArray(VAO);
-            	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-            	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-
+        while(chunkGenerated < 2){
             	ChunkMesh chunkMesh;
-            	if(!meshQueue.tryPop(chunkMesh)) break;
-
-            	unsigned int numIndices = chunkMesh.mesh.indices.size();
-
-            	glBufferData(GL_ARRAY_BUFFER, chunkMesh.mesh.vertices.size() * sizeof(float),
-            	            chunkMesh.mesh.vertices.data(), GL_STATIC_DRAW);
-            	glBufferData(GL_ELEMENT_ARRAY_BUFFER, numIndices * sizeof(unsigned int),
-            	            chunkMesh.mesh.indices.data(), GL_STATIC_DRAW);
-
-            	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-            	        glEnableVertexAttribArray(0);
-            	        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
-            	        glEnableVertexAttribArray(1);
-            	        glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(5*sizeof(float)));
-            	        glEnableVertexAttribArray(2);
-
-            	        activeChunks[chunkMesh.position] = ChunkBufferID{VAO, VBO, EBO, numIndices};
-            	        chunkGenerated++;
-        	}
-            for(auto &chunk : activeChunks){
-                    renderer.render(chunk.second.VAO, chunk.second.numIndices);
-            }
+		if(!finishedQueue.tryPop(chunkMesh)) break;
+		glm::ivec3 position = chunkMesh.position;
+		unsigned int numIndices = chunkMesh.mesh.ebo.size();
+		const auto [vbo, vao, ebo] = uploadGPU(std::move(chunkMesh.mesh));
+		activeChunks[position] = ChunkBufferID{vao, vbo, ebo, numIndices};
+		chunkGenerated++;
+        }
+        for(auto &[pos, chunk] : activeChunks){
+                 renderer.render(chunk.VAO, chunk.numIndices);
+        }
 
         if(debugMode){
             float left_padding = 20.f;
-            Text fps_text = Text("fps: " + std::to_string(fps), left_padding, 20.f, 2.f, 2.f);
-            fps_text.draw();
+            Text fpsText = Text("fps: " + std::to_string(fps), left_padding, 20.f, 2.f, 2.f);
+            fpsText.draw();
 
             std::string txt1 = "position x: " + std::to_string(player.position.x) +
                 " y: " + std::to_string(player.position.y) +
@@ -117,6 +127,7 @@ void Game::run(){
                 " z: " + std::to_string(player.camera.front.z);
             Text text2_obj = Text(txt2 , left_padding, 60.f, 2.f, 2.f);
             text2_obj.draw();
+
         }
 
         glfwSwapBuffers(window.pointer);
@@ -124,24 +135,30 @@ void Game::run(){
 
 }
 
-void Game::chunkWorker(){
-    while(true){
-        if(stopThread) return;
-        while(!chunkGenerator.newChunks.empty()){
-            std::vector<float> vertices;
-            std::vector<unsigned int> indices;
+glm::ivec3 lastChunk;
+void Game::worker(){
+	while(true){
+		if(stopThread) break;
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		glm::ivec3 chunkPosition;
+		{
+			std::scoped_lock<std::mutex> lock(mtx);
+			if(pendingChunks.empty()){
+				continue;
+			}
+			chunkPosition = *pendingChunks.begin();
+		}
+		Chunk currentChunk{chunkPosition};
 
-            glm::ivec3 pos = chunkGenerator.newChunks.front();
-
-            int numFaces = chunkGenerator.chunks.at(pos)->getVerticesData(vertices);
-            chunkGenerator.chunks.at(pos)->getIndicesData(indices, numFaces);
-
-            ChunkMesh meshData{{std::move(vertices), std::move(indices)}, pos};
-            meshQueue.push(std::move(meshData));
-
-            chunkGenerator.newChunks.pop();
-        }
-    }
+		ChunkMesh chunkData;
+		currentChunk.mesh(chunkData.mesh);
+		chunkData.position = chunkPosition;
+		{
+			std::scoped_lock<std::mutex> lock(mtx);
+			finishedQueue.push(std::move(chunkData));
+			pendingChunks.erase(chunkPosition);
+		}
+	}
 }
 
 void Game::stop(){
@@ -157,4 +174,37 @@ void Game::stop(){
 
     glfwTerminate();
     std::cout << "Game Stopped!" << std::endl;
+}
+
+std::tuple<unsigned int, unsigned int, unsigned int> Game::uploadGPU(MeshData mesh){
+	unsigned int VBO, VAO, EBO;
+	glGenVertexArrays(1, &VAO);
+	
+	glGenBuffers(1, &VBO);
+	glGenBuffers(1, &EBO);
+	
+	glBindVertexArray(VAO);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	
+	unsigned int numIndices = mesh.ebo.size();
+	
+	glBufferData(GL_ARRAY_BUFFER, mesh.vbo.size() * sizeof(float),
+	            mesh.vbo.data(), GL_STATIC_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, numIndices * sizeof(unsigned int),
+	            mesh.ebo.data(), GL_STATIC_DRAW);
+	
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(5*sizeof(float)));
+	glEnableVertexAttribArray(2);
+	return {VBO, VAO, EBO};
+}
+
+void Game::unloadGPU(unsigned int VBO, unsigned int VAO, unsigned int EBO){
+        glDeleteVertexArrays(1, &VAO);
+        glDeleteBuffers(1, &VBO);
+        glDeleteBuffers(1, &EBO);
 }

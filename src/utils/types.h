@@ -4,8 +4,8 @@
 #include <vector>
 
 struct MeshData {
-    std::vector<float> vertices;
-    std::vector<unsigned int> indices;
+    std::vector<float> vbo;
+    std::vector<unsigned int> ebo;
 };
 
 struct ChunkMesh {
