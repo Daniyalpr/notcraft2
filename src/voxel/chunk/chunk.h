@@ -2,6 +2,7 @@
 #include "voxel/block/block.h"
 #include "engine/camera.h"
 #include "voxel/generation/world.h"
+#include "utils/hash_function.h"
 
 #include <glm/glm.hpp>
 
@@ -11,14 +12,6 @@
 #include <utility>
 #include <memory>
 class ChunkGenerator;
-struct hashFunc {
-	std::size_t operator()(const glm::ivec3 &p) const{
-		std::hash<int> hasher{};
-		std::size_t h1 = hasher(p.x);
-		std::size_t h2 = hasher(p.z);
-		return h1 ^ (h2 << 1);
-	}
-};
 class Chunk {
 	private:
 		World *world;
@@ -37,7 +30,7 @@ class Chunk {
 
 class ChunkGenerator {
 	public:
-        std::unordered_map<glm::ivec3, std::unique_ptr<Chunk>, hashFunc> chunks;
+        std::unordered_map<glm::ivec3, std::unique_ptr<Chunk>, iVec3Hasher> chunks;
 		std::queue<glm::ivec3> newChunks;
 		World world{.007f, 6};
         ChunkGenerator();

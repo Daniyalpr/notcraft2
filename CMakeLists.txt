@@ -16,9 +16,9 @@ add_executable(notcraft
 	src/engine/graphics/shaders/shader.cpp
 	src/engine/graphics/texture/texture.cpp
 	src/engine/graphics/renderer.cpp
-	src/engine/thread/mesh_queue.cpp
 	src/engine/camera.cpp
 	src/engine/window/window.cpp
+	src/voxel/thread/mesh_queue.cpp
 	src/voxel/block/block.cpp
 	src/voxel/chunk/chunk.cpp
 	src/voxel/generation/world.cpp

@@ -4,11 +4,10 @@
 #include "engine/graphics/text/text.h"
 #include "engine/graphics/shaders/shader.h"
 #include "engine/graphics/texture/texture.h"
-#include "engine/thread/mesh_queue.h"
+#include "voxel/thread/mesh_queue.h"
 #include "voxel/chunk/chunk.h"
 #include "voxel/generation/world.h"
 #include "voxel/block/block.h"
-#include "voxel/types/chunk_buffer_id.h"
 #include "voxel/player/player.h"
 #include "utils/geometry.h"
 #include "utils/types.h"
@@ -39,7 +38,7 @@ Game::Game() :
     glEnable(GL_DEPTH_TEST);
 
     glm::mat4 projectionMat = glm::mat4(1.0f);
-    projectionMat = glm::perspective(glm::radians(45.0f),(float)window.config.width/(float)window.config.height, 0.1f, 300.f);
+    projectionMat = glm::perspective(glm::radians(45.0f),(float)window.config.width/(float)window.config.height, 0.1f, 700.f);
 
     shader.use();
     shader.setMat4("projection", glm::value_ptr(projectionMat), false);
@@ -68,38 +67,38 @@ void Game::run(){
 
         int chunkGenerated = 0;
         while(chunkGenerated < 2 && !meshQueue.empty()){
-                    unsigned int VAO, VBO, EBO;
+         	unsigned int VAO, VBO, EBO;
+        	glGenVertexArrays(1, &VAO);
 
-                    glGenVertexArrays(1, &VAO);
-            glGenBuffers(1, &VBO);
-            glGenBuffers(1, &EBO);
+            	glGenBuffers(1, &VBO);
+            	glGenBuffers(1, &EBO);
 
-            glBindVertexArray(VAO);
-            glBindBuffer(GL_ARRAY_BUFFER, VBO);
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+            	glBindVertexArray(VAO);
+            	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+            	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 
-            MeshData meshData;
-                    if(!meshQueue.tryPop(meshData)) break;
+            	ChunkMesh chunkMesh;
+            	if(!meshQueue.tryPop(chunkMesh)) break;
 
-                    unsigned int numIndices = meshData.indices.size();
+            	unsigned int numIndices = chunkMesh.mesh.indices.size();
 
-            glBufferData(GL_ARRAY_BUFFER, meshData.vertices.size() * sizeof(float),
-                        meshData.vertices.data(), GL_STATIC_DRAW);
-            glBufferData(GL_ELEMENT_ARRAY_BUFFER, numIndices * sizeof(unsigned int),
-                        meshData.indices.data(), GL_STATIC_DRAW);
+            	glBufferData(GL_ARRAY_BUFFER, chunkMesh.mesh.vertices.size() * sizeof(float),
+            	            chunkMesh.mesh.vertices.data(), GL_STATIC_DRAW);
+            	glBufferData(GL_ELEMENT_ARRAY_BUFFER, numIndices * sizeof(unsigned int),
+            	            chunkMesh.mesh.indices.data(), GL_STATIC_DRAW);
 
-            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-                    glEnableVertexAttribArray(0);
-                    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
-                    glEnableVertexAttribArray(1);
-                    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(5*sizeof(float)));
-                    glEnableVertexAttribArray(2);
+            	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+            	        glEnableVertexAttribArray(0);
+            	        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
+            	        glEnableVertexAttribArray(1);
+            	        glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(5*sizeof(float)));
+            	        glEnableVertexAttribArray(2);
 
-                    activeChunks.push_back(ChunkBufferID{VAO, VBO, EBO, numIndices});
-                    chunkGenerated++;
-        }
-            for(ChunkBufferID chunk : activeChunks){
-                    renderer.render(chunk.VAO, chunk.numIndices);
+            	        activeChunks[chunkMesh.position] = ChunkBufferID{VAO, VBO, EBO, numIndices};
+            	        chunkGenerated++;
+        	}
+            for(auto &chunk : activeChunks){
+                    renderer.render(chunk.second.VAO, chunk.second.numIndices);
             }
 
         if(debugMode){
@@ -137,7 +136,7 @@ void Game::chunkWorker(){
             int numFaces = chunkGenerator.chunks.at(pos)->getVerticesData(vertices);
             chunkGenerator.chunks.at(pos)->getIndicesData(indices, numFaces);
 
-            MeshData meshData{std::move(vertices), std::move(indices)};
+            ChunkMesh meshData{{std::move(vertices), std::move(indices)}, pos};
             meshQueue.push(std::move(meshData));
 
             chunkGenerator.newChunks.pop();
@@ -151,9 +150,9 @@ void Game::stop(){
     chunkThread.join();
 
     for(auto &chunk : activeChunks){
-        glDeleteVertexArrays(1, &chunk.VAO);
-        glDeleteBuffers(1, &chunk.VBO);
-        glDeleteBuffers(1, &chunk.EBO);
+        glDeleteVertexArrays(1, &chunk.second.VAO);
+        glDeleteBuffers(1, &chunk.second.VBO);
+        glDeleteBuffers(1, &chunk.second.EBO);
     }
 
     glfwTerminate();

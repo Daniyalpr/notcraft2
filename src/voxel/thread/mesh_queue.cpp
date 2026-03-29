@@ -4,11 +4,11 @@
 
 #include <queue>
 #include <mutex>
-void MeshQueue::push(MeshData meshData){
+void MeshQueue::push(ChunkMesh chunkData){
 	std::scoped_lock lock(mtx);
-	q.push(std::move(meshData));
+	q.push(std::move(chunkData));
 }
-bool MeshQueue::tryPop(MeshData &buffer){
+bool MeshQueue::tryPop(ChunkMesh &buffer){
 	std::scoped_lock lock(mtx);
 	if(q.empty()) return false;
 	buffer = std::move(q.front());

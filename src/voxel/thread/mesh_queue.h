@@ -8,11 +8,11 @@
 
 class MeshQueue {
 	private:
-		std::queue<MeshData> q;
+		std::queue<ChunkMesh> q;
 		std::mutex mtx;
 	public:
 		MeshQueue() = default;
 		bool empty();
-		void push(MeshData meshData);
-		bool tryPop(MeshData &buffer);
+		void push(ChunkMesh chunkData);
+		bool tryPop(ChunkMesh &buffer);
 };

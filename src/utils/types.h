@@ -1,14 +1,16 @@
 #pragma once
 
+#include <glm/vec3.hpp>
 #include <vector>
-
-struct Position {
-    float x, y, z;
-};
 
 struct MeshData {
     std::vector<float> vertices;
     std::vector<unsigned int> indices;
+};
+
+struct ChunkMesh {
+	MeshData mesh;
+	glm::ivec3 position;
 };
 
 struct Color {
