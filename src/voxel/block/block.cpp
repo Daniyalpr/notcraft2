@@ -11,7 +11,6 @@ const float atlasRes = 256.f;
 float texOffset = texRes/atlasRes;
 unsigned short nBlock = int(atlasRes/texRes);
 
-// Stores UV coorinate of Bottom Left corner
 const std::vector<std::vector<float>> faceTexUV = {
 	{0.f, 0.f}, // Void block / No block
 	{0.f, (nBlock-1)*texOffset}, // Block id = 1
@@ -37,36 +36,26 @@ const std::vector<std::vector<float>> bottomTexUV = {
 	{texOffset, (nBlock-2)*texOffset}
 };
 
-Block::Block(){
-	this->id = 0;
-	this->isVisible = false;
-}
-Block::Block(int id, bool isVisible, glm::ivec3 position) :
-    id(id),
-    isVisible(isVisible),
-    pos(position)
-{
-}
+float topLight = 1.0f;
+float eastLight = 0.95f;
+float southLight = 0.8f;
+float westLight = 0.75f;
+float northLight = 0.6f;
+float bottomLight = 0.2f;
 
-void Block::writeFaceData(std::vector<float> &buffer, BlockFace face){
-	float left = pos.x - BlockConfig::BLOCK_SIZE/2;
-    float right = pos.x + BlockConfig::BLOCK_SIZE/2;
-    float top = pos.y + BlockConfig::BLOCK_SIZE/2;
-    float bottom = pos.y - BlockConfig::BLOCK_SIZE/2;
-    float front = pos.z + BlockConfig::BLOCK_SIZE/2;
-    float back = pos.z - BlockConfig::BLOCK_SIZE/2;
+void Block::writeFaceData(std::vector<float> &buffer, BlockFace face, int id, glm::ivec3 position){
+	float left = position.x - BlockConfig::BLOCK_SIZE/2;
+    	float right = position.x + BlockConfig::BLOCK_SIZE/2;
+    	float top = position.y + BlockConfig::BLOCK_SIZE/2;
+    	float bottom = position.y - BlockConfig::BLOCK_SIZE/2;
+    	float front = position.z + BlockConfig::BLOCK_SIZE/2;
+    	float back = position.z - BlockConfig::BLOCK_SIZE/2;
 
-	this->fUV = faceTexUV[id];
-	this->tUV = topTexUV[id];
-	this->bUV = bottomTexUV[id];
+	std::vector<float> fUV = faceTexUV[id];
+	std::vector<float> tUV = topTexUV[id];
+	std::vector<float> bUV = bottomTexUV[id];
 	std::vector<float> faceData;
 
-    float topLight = 1.0f;
-    float eastLight = 0.95f;
-    float southLight = 0.8f;
-    float westLight = 0.75f;
-    float northLight = 0.6f;
-    float bottomLight = 0.2f;
 	switch(face){
 		case BlockFace::South:
 			// Front / South

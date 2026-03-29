@@ -9,23 +9,29 @@
 #include <utility>
 #include <iostream>
 
-int getBlockIndex(glm::ivec3 pos, bool localPos=false){
-	if(!localPos){
+glm::ivec3 getBlockPosition(int blockIndex){
+	int y = blockIndex % 256;
+	int z = (blockIndex / 256) % 16;
+	int x = (blockIndex / 4096) % 16;
+	return {x, y, z};
+}
+int getBlockIndex(glm::ivec3 pos, bool isLocalPos = true){
+	if(!isLocalPos){
 		pos.x = (pos.x % 16 + 16) % 16;
 		pos.z = (pos.z % 16 + 16) % 16;
 	}
+	
+	if(pos.x<0 || pos.x>15) std::cerr << "Error x is not in range 0-15. x: " << pos.x << "\n";
 	if(pos.y<0 || pos.y>256) std::cerr << "Error y is not in range 0-255. y: " << pos.y << "\n";
-	return pos.x * 16 * 256 + pos.z * 256 + pos.y;
+	if(pos.z<0 || pos.z>15) std::cerr << "Error z is not in range 0-15. z: " << pos.z << "\n";
+	return pos.x * 4096 + pos.z * 256 + pos.y;
 }
 
 void Chunk::genBlocksByHeight(int x, int z){
-	/**
-	 * x and z are exact location, They are not relative location
-	 */
 	int h = this->world->gen(x, z);
 	for(int i = 0; i < h; i++){
-		int idx = getBlockIndex({x, i, z});
-		blocks.at(idx) = Block(1, true, {x, i, z});
+		int idx = getBlockIndex({x, i, z}, false);
+		blocks.at(idx) = 1;
 	}
 }
 
@@ -41,33 +47,37 @@ Chunk::Chunk(glm::ivec3 position, World *world, ChunkGenerator *chunkGenerator) 
 }
 unsigned int Chunk::getVerticesData(std::vector<float> &buffer){
 	int numFaces = 0;
-	for(int i = pos.x; i < 16 + pos.x; i++){
-		for(int j = pos.z; j < 16+pos.z; j++){
+	for(int i = 0; i < 16; i++){
+		for(int j = 0; j < 16; j++){
 			for(int k = 0; k < 256; k++){
-				Block &curBlock = blocks.at(getBlockIndex({i, k, j}));
-				if(!curBlock.isVisible) continue;
+				int currentBlock = blocks.at(getBlockIndex({i, k, j}));
+				if(currentBlock == 0) continue;
 				std::vector<BlockFace> face; 
-				if(!chunkGenerator->blockExists({i+1, k, j})){
+
+				int x = pos.x + i;
+				int y = k;
+				int z = pos.z + j;
+				if(!chunkGenerator->blockExists({x+1, y, z})){
 					face.push_back(BlockFace::East);
 				}
-				if(!chunkGenerator->blockExists({i-1, k, j})){
+				if(!chunkGenerator->blockExists({x-1, y, z})){
 					face.push_back(BlockFace::West);
 				}
-				if(!chunkGenerator->blockExists({i, k+1, j})){
+				if(!chunkGenerator->blockExists({x, y+1, z})){
 					face.push_back(BlockFace::Top);
 				}
-				if(!chunkGenerator->blockExists({i, k-1, j})){
+				if(!chunkGenerator->blockExists({x, y-1, z})){
 					face.push_back(BlockFace::Bottom);
 				}
-				if(!chunkGenerator->blockExists({i, k, j+1})){
+				if(!chunkGenerator->blockExists({x, y, z+1})){
 					face.push_back(BlockFace::South);
 				}
-				if(!chunkGenerator->blockExists({i, k, j-1})){
+				if(!chunkGenerator->blockExists({x, y, z-1})){
 					face.push_back(BlockFace::North);
 				}
 
 				for(auto f : face){
-				       	curBlock.writeFaceData(buffer, f);
+					Block::writeFaceData(buffer, f, currentBlock, {x, y, z});
 				}
 				numFaces += face.size();
 			}
@@ -91,8 +101,8 @@ void Chunk::destroyBlocks(){
 }
 
 ChunkGenerator::ChunkGenerator(){
-        for(int i = 0; i < 12; i++){
-                for(int j = 0; j < 12; j++){
+        for(int i = 0; i < 25; i++){
+                for(int j = 0; j < 25; j++){
                     glm::ivec3 chunkPos{i*16, 0, j*16};
                     chunks.emplace(chunkPos, std::make_unique<Chunk>(chunkPos, &world, this));
 			        newChunks.push(chunkPos);
@@ -106,8 +116,8 @@ bool ChunkGenerator::blockExists(glm::ivec3 blockPosition){
 	int chunkZ = std::floor(blockPosition.z/16.0f) * 16;
 
 	if(chunks.find({chunkX, 0, chunkZ}) != this->chunks.end()){
-		int blockIdx = getBlockIndex({blockPosition.x, blockPosition.y, blockPosition.z});
-		return chunks.at({chunkX, 0, chunkZ})->blocks.at(blockIdx).isVisible;
+		int blockIdx = getBlockIndex(blockPosition, false);
+		return chunks.at({chunkX, 0, chunkZ})->blocks[blockIdx] != 0;
 	}else {
         return false;
 	}

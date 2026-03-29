@@ -26,7 +26,7 @@ class Chunk {
 		void genBlocksByHeight(int x, int z);
 		void destroyBlocks();
 	public:
-		std::vector<Block> blocks;
+		std::vector<int> blocks;
 		unsigned int getVerticesData(std::vector<float> &buffer);
 		void getIndicesData(std::vector<unsigned int> &buffer, int numFaces);
         glm::ivec3 pos;

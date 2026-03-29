@@ -19,15 +19,6 @@ enum class BlockFace:uint8_t {
 	Bottom
 };
 class Block {
-        public:
-		int id;
-		bool isVisible;
-        glm::ivec3 pos;
-        std::vector<float> color;
-		std::vector<float> tUV;
-		std::vector<float> bUV;
-		std::vector<float> fUV;
-		Block();
-        Block(int id, bool isVisible, glm::ivec3 position);
-		void writeFaceData(std::vector<float> &buffer, BlockFace face);
+	public:
+		static void writeFaceData(std::vector<float> &buffer, BlockFace face, int id, glm::ivec3 position);
 };
