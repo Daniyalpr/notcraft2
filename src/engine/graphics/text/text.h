@@ -17,6 +17,7 @@ class Text{
 		unsigned int shader;
 		std::string text;
 		Text(std::string text, float xpos, float ypos, float width, float height);
+		~Text();
 		void draw();
 		unsigned int build_shader();
 };
