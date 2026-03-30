@@ -51,7 +51,7 @@ class Game {
                 "../src/engine/graphics/shaders/vertex.glsl",
                 "../src/engine/graphics/shaders/fragment.glsl"
         };
-        Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
+        Texture tex1{"../src/voxel/assets/textures/block_texture.png"};
         Renderer renderer{&shader, &tex1, "ourTexture"};
         bool running = true;
         int fps;
