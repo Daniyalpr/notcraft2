@@ -6,10 +6,12 @@
 #include "engine/graphics/shaders/shader.h"
 #include "voxel/player/player.h"
 #include "voxel/chunk/chunk.h"
+#include "voxel/chunk/chunk_mesher.h"
 #include "voxel/IO/input.h"
 #include "utils/hash_function.h"
 
 #include <vector>
+#include <ctime>
 #include <unordered_map>
 #include <unordered_set>
 #include <queue>
@@ -34,7 +36,8 @@ class Game {
         void stop();
 
     private:
-        World world;
+        World world{std::time(nullptr)};
+        ChunkMesher chunkMesher;
 
 	    MeshQueue finishedQueue;
         std::unordered_map<glm::ivec3, ChunkBufferID, iVec3Hasher> activeChunks;

@@ -167,8 +167,7 @@ void Game::worker(){
 		Chunk currentChunk{chunkPosition, &world};
 
 		ChunkMesh chunkData;
-        ChunkMesher::build(currentChunk, chunkData.mesh);
-		//currentChunk.mesh(chunkData.mesh);
+        chunkMesher.build(currentChunk, chunkData.mesh);
 		chunkData.position = chunkPosition;
 		chunkData.distance = chunkDist;
 

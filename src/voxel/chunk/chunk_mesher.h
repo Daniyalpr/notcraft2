@@ -5,8 +5,10 @@
 
 class ChunkMesher {
     private:
-        static void appendFaceData(std::vector<float> &buffer, Direction face, BlockType blockID, glm::ivec3 blockPosition);
+        void appendFaceData(std::vector<float> &buffer, Direction face, BlockType blockID, glm::ivec3 blockPosition, const Chunk &chunk);
+        std::array<float, 4> smoothLight(const Chunk &chunk, Direction surface, glm::ivec3 blockPos);
+        float calcVertexLight(bool side1, bool corner, bool side2);
     public:
         ChunkMesher() = default;
-        static void build(const Chunk &chunk, MeshData &buffer);
+        void build(const Chunk &chunk, MeshData &buffer);
 };

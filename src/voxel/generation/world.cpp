@@ -7,7 +7,7 @@
 #include <iostream>
 
 World::World(int seed) :
-       	seed(std::time(nullptr)),
+       	seed(seed),
        	base({0.006f, 2.0f, 6, 0.5, seed, 4, 1}),
        	mountain({0.01f, 1.5f, 2, 0.7f, seed, 4.5f, 0})
 {

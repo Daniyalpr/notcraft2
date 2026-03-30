@@ -5,6 +5,7 @@
 #include "voxel/core/texture_info.h"
 
 #include <cstdint>
+#include <array>
 
 void ChunkMesher::build(const Chunk &chunk, MeshData &mesh){
     int numFaces = 0;
@@ -38,7 +39,7 @@ void ChunkMesher::build(const Chunk &chunk, MeshData &mesh){
                     face.push_back(Direction::North);
                 }
                 for(auto direction : face){
-                    appendFaceData(vbo, direction, currentBlock, {x, y, z});
+                    appendFaceData(vbo, direction, currentBlock, {x, y, z}, chunk);
                 }
                 numFaces += face.size();
             }
@@ -57,14 +58,8 @@ void ChunkMesher::build(const Chunk &chunk, MeshData &mesh){
     mesh = {std::move(vbo), std::move(ebo)};
 }
 
-float topLight = 1.0f;  
-float eastLight = 0.95f;
-float southLight = 0.8f;
-float westLight = 0.75f;
-float northLight = 0.6f;
-float bottomLight = 0.2f;
 
-void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, BlockType blockType, glm::ivec3 blockPosition){
+void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, BlockType blockType, glm::ivec3 blockPosition, const Chunk &chunk){
     float left = blockPosition.x - BLOCK_SIZE/2;
     float right = blockPosition.x + BLOCK_SIZE/2;
     float top = blockPosition.y + BLOCK_SIZE/2;
@@ -76,65 +71,71 @@ void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, Blo
     UV topUV = Blocks[blockType].topUV;
     UV bottomUV = Blocks[blockType].bottomUV;
 
+    std::array<float, 4> light;
+    if(VideoConfig.smoothLight){
+        light = smoothLight(chunk, face, blockPosition);
+    }else{
+        light = {1.0f, 1.0f, 1.0f, 1.0f};
+    }
+
     std::vector<float> faceData;
     switch(face){
         case Direction::South:
             // Front / South
             faceData = {
-                left, bottom, front, faceUV.U, faceUV.V, southLight,
-                right, bottom, front, faceUV.U+textureStride, faceUV.V, southLight,
-                right, top, front, faceUV.U+textureStride, faceUV.V+textureStride, southLight,
-                left, top, front, faceUV.U, faceUV.V+textureStride, southLight
+                left, bottom, front, faceUV.U, faceUV.V, light[0],
+                right, bottom, front, faceUV.U+textureStride, faceUV.V, light[1],
+                right, top, front, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                left, top, front, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::East:
-
             // Right / East
             faceData = {
-                right, bottom, front, faceUV.U, faceUV.V, eastLight,
-                right, bottom, back, faceUV.U+textureStride, faceUV.V, eastLight,
-                right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, eastLight,
-                right, top, front, faceUV.U, faceUV.V+textureStride, eastLight
+                right, bottom, front, faceUV.U, faceUV.V, light[0],
+                right, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
+                right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                right, top, front, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
         case Direction::North:
             // Back / North
             faceData = {
-                left, bottom, back, faceUV.U, faceUV.V, northLight,
-                right, bottom, back, faceUV.U+textureStride, faceUV.V, northLight,
-                right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, northLight,
-                left, top, back, faceUV.U, faceUV.V+textureStride, northLight
+                left, bottom, back, faceUV.U, faceUV.V, light[0],
+                right, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
+                right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                left, top, back, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::West:
             // Left / West
             faceData = {
-                left, bottom, front, faceUV.U, faceUV.V, westLight,
-                left, bottom, back, faceUV.U+textureStride, faceUV.V, westLight,
-                left, top, back, faceUV.U+textureStride, faceUV.V+textureStride, westLight,
-                left, top, front, faceUV.U, faceUV.V+textureStride, westLight
+                left, bottom, front, faceUV.U, faceUV.V, light[0],
+                left, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
+                left, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                left, top, front, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::Top:
             // Top
             faceData = {
-                left, top, front, topUV.U, topUV.V, topLight,
-                left, top, back, topUV.U+textureStride, topUV.V, topLight,
-                right, top, back, topUV.U+textureStride, topUV.V+textureStride, topLight,
-                right, top, front, topUV.U, topUV.V+textureStride, topLight
+                left, top, front, topUV.U, topUV.V, light[0],
+                right, top, front, topUV.U, topUV.V+textureStride, light[1],
+                right, top, back, topUV.U+textureStride, topUV.V+textureStride, light[2],
+                left, top, back, topUV.U+textureStride, topUV.V, light[3]
             };
             break;
 
         case Direction::Bottom:
             // Bottom
             faceData = {
-                left, bottom, front, bottomUV.U, bottomUV.V, bottomLight,
-                left, bottom, back, bottomUV.U+textureStride, bottomUV.V, bottomLight,
-                right, bottom, back, bottomUV.U+textureStride, bottomUV.V+textureStride, bottomLight,
-                right, bottom, front, bottomUV.U, bottomUV.V+textureStride, bottomLight
+                left, bottom, front, bottomUV.U, bottomUV.V, light[0],
+                right, bottom, front, bottomUV.U, bottomUV.V+textureStride, light[1],
+                right, bottom, back, bottomUV.U+textureStride, bottomUV.V+textureStride, light[2],
+                left, bottom, back, bottomUV.U+textureStride, bottomUV.V, light[3]
             };
             break;
     }
@@ -142,3 +143,46 @@ void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, Blo
     buffer.insert(buffer.end(), faceData.begin(), faceData.end());
 }
 
+std::array<std::array<glm::ivec3, 8>, 6> aoOffset{{
+    {{ glm::ivec3(-1,-1,1), glm::ivec3(0,-1,1), glm::ivec3(1,-1,1), glm::ivec3(1,0,1),
+       glm::ivec3(1,1,1), glm::ivec3(0,1,1), glm::ivec3(-1,1,1), glm::ivec3(-1,0,1) }}, // South
+
+    {{ glm::ivec3(-1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(1,-1,-1), glm::ivec3(1,0,-1),
+       glm::ivec3(1,1,-1), glm::ivec3(0,1,-1), glm::ivec3(-1,1,-1), glm::ivec3(-1,0,-1) }}, // North
+
+    {{ glm::ivec3(1,-1,1), glm::ivec3(1,-1,0), glm::ivec3(1,-1,-1), glm::ivec3(1,0,-1),
+       glm::ivec3(1,1,-1), glm::ivec3(1,1,0), glm::ivec3(1,1,1), glm::ivec3(1,0,1) }}, // East
+
+    {{ glm::ivec3(-1,-1,1), glm::ivec3(-1,-1,0), glm::ivec3(-1,-1,-1), glm::ivec3(-1,0,-1),
+       glm::ivec3(-1,1,-1), glm::ivec3(-1,1,0), glm::ivec3(-1,1,1), glm::ivec3(-1,0,1) }}, // West
+
+    {{ glm::ivec3(-1,1,1), glm::ivec3(0,1,1), glm::ivec3(1,1,1), glm::ivec3(1,1,0),
+       glm::ivec3(1,1,-1), glm::ivec3(0,1,-1), glm::ivec3(-1,1,-1), glm::ivec3(-1,1,0) }}, // Top
+
+    {{ glm::ivec3(-1,-1,1), glm::ivec3(0,-1,1), glm::ivec3(1,-1,1), glm::ivec3(1,-1,0),
+       glm::ivec3(1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(-1,-1,-1), glm::ivec3(-1,-1,0) }} // Bottom
+}};
+
+std::array<float, 4> ChunkMesher::smoothLight(const Chunk &chunk, Direction surface, glm::ivec3 blockPos){
+    std::array<bool, 8> nearBlocks;
+    for(int i = 0; i < 8; i++){
+        nearBlocks[i] = chunk.isBlock(aoOffset[static_cast<size_t>(surface)][i] + blockPos);
+    }
+
+    std::array<float, 4> light;
+    light[0] = calcVertexLight(nearBlocks[7], nearBlocks[0], nearBlocks[1]);
+    light[1] = calcVertexLight(nearBlocks[1], nearBlocks[2], nearBlocks[3]);
+    light[2] = calcVertexLight(nearBlocks[3], nearBlocks[4], nearBlocks[5]);
+    light[3] = calcVertexLight(nearBlocks[5], nearBlocks[6], nearBlocks[7]);
+    return light;
+}
+
+float ChunkMesher::calcVertexLight(bool side1, bool corner, bool side2){
+    float ambient = 0.7f;
+    if(side1 && side2){
+        return (ambient - 0.2f);
+    }
+    float occVal = 0.17f;
+    float occlusion = ((side1) ? occVal : 0.f) + ((corner) ? occVal : 0.f) + ((side2) ? occVal : 0.f);
+    return (ambient - occlusion);
+}
