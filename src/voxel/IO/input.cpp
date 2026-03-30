@@ -13,7 +13,7 @@ GameInput::GameInput(Game *game) : game(game)
 void GameInput::keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods){
     Game *game = static_cast<Game*>(glfwGetWindowUserPointer(window));
 
-    if(key == GLFW_KEY_F9 && action == GLFW_PRESS){
+    if(key == GLFW_KEY_F3 && action == GLFW_PRESS){
         game->debugMode = !game->debugMode;
     }else if(key == GLFW_KEY_ESCAPE && action == GLFW_PRESS){
         game->stop();
