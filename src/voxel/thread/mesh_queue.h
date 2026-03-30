@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils/types.h"
+#include "voxel/core/types.h"
 
 #include <glm/glm.hpp>
 

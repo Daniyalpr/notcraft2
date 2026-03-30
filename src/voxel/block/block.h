@@ -1,24 +1,27 @@
 #pragma once
-#include <glm/glm.hpp>
 
-#include <unordered_map>
-#include <vector>
+#include "utils/types.h"
+#include "voxel/core/texture_info.h"
+
 #include <cstdint>
-enum class BlockFace:uint8_t {
-	/**
-	 * If x, y, z are OpenGL axis:
-	 * Positive z points toward South
-	 * Positive y points toward Top 
-	 * Positive x points toward East
-	 */
-	South,
-	North,
-	East,
-	West,
-	Top,
-	Bottom
+
+enum BlockType : uint8_t {
+    AIR = 0,
+    GRASS = 1,
 };
-class Block {
-	public:
-		static void writeFaceData(std::vector<float> &buffer, BlockFace face, int id, glm::ivec3 position);
+struct Block {
+    UV faceUV;
+    UV topUV;
+    UV bottomUV;
+    BlockType blockType;
+};
+
+inline std::vector<Block> Blocks = {
+    Block{
+        {0.0f, 0.f}, {0.0f, 0.0f}, AIR
+    },
+
+    Block{
+        {0.f, (textureNumber-1) * textureStride}, {textureStride, (textureNumber-1) * textureStride}, GRASS
+    }
 };

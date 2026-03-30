@@ -1,6 +1,6 @@
 #include  "mesh_queue.h"
 
-#include  "utils/types.h"
+#include  "voxel/core/types.h"
 
 #include <queue>
 #include <mutex>

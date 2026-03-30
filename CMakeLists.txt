@@ -19,8 +19,8 @@ add_executable(notcraft
 	src/engine/camera.cpp
 	src/engine/window/window.cpp
 	src/voxel/thread/mesh_queue.cpp
-	src/voxel/block/block.cpp
 	src/voxel/chunk/chunk.cpp
+	src/voxel/chunk/chunk_mesher.cpp
 	src/voxel/generation/world.cpp
 	src/voxel/generation/noise.cpp
 	src/voxel/player/player.cpp

@@ -34,26 +34,29 @@ class Game {
         void stop();
 
     private:
-	MeshQueue finishedQueue;
+        World world;
+
+	    MeshQueue finishedQueue;
         std::unordered_map<glm::ivec3, ChunkBufferID, iVec3Hasher> activeChunks;
-	std::unordered_set<glm::ivec3, iVec3Hasher> desiredChunks;
-	std::unordered_map<glm::ivec3, float , iVec3Hasher> pendingChunks; // Key = chunk positin, val = chunk distance
-	std::mutex mtx;
-	int renderDistance = 14;
+	    std::unordered_set<glm::ivec3, iVec3Hasher> desiredChunks;
+	    std::unordered_map<glm::ivec3, float , iVec3Hasher> pendingChunks; // Key = chunk positin, val = chunk distance
+	    std::mutex mtx;
 
-    Shader shader{
-            "../src/engine/graphics/shaders/vertex.glsl",
-            "../src/engine/graphics/shaders/fragment.glsl"
-    };
-    Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
-    Renderer renderer{&shader, &tex1, "ourTexture"};
-    bool running = true;
-    int fps;
+	    int renderDistance = 14;
 
-    std::atomic<bool> stopThread = false;
-    std::thread chunkThread;
+        Shader shader{
+                "../src/engine/graphics/shaders/vertex.glsl",
+                "../src/engine/graphics/shaders/fragment.glsl"
+        };
+        Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
+        Renderer renderer{&shader, &tex1, "ourTexture"};
+        bool running = true;
+        int fps;
 
-    void worker();
-	std::tuple<unsigned int, unsigned int, unsigned int> uploadGPU(MeshData mesh);
-	void unloadGPU(unsigned int VBO, unsigned int VAO, unsigned int EBO);
+        std::atomic<bool> stopThread = false;
+        std::thread chunkThread;
+
+        void worker();
+	    std::tuple<unsigned int, unsigned int, unsigned int> uploadGPU(MeshData mesh);
+	    void unloadGPU(unsigned int VBO, unsigned int VAO, unsigned int EBO);
 };

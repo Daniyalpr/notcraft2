@@ -8,10 +8,23 @@ struct MeshData {
     std::vector<unsigned int> ebo;
 };
 
-struct ChunkMesh {
-	MeshData mesh;
-	glm::ivec3 position;
-	float distance;
+enum class Direction:uint8_t {
+    /**
+     * If x, y, z are OpenGL axis:
+     * Positive z points toward South
+     * Positive y points toward Top 
+     * Positive x points toward East
+     */
+    South,
+    North,
+    East,
+    West,
+    Top,
+    Bottom
+};
+
+struct UV {
+    float U, V;
 };
 
 struct Color {

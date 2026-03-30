@@ -6,12 +6,14 @@
 #include "engine/graphics/texture/texture.h"
 #include "voxel/thread/mesh_queue.h"
 #include "voxel/chunk/chunk.h"
+#include "voxel/chunk/chunk_mesher.h"
 #include "voxel/generation/world.h"
 #include "voxel/block/block.h"
 #include "voxel/player/player.h"
+#include "voxel/core/config.h"
+#include "voxel/core/types.h"
 #include "utils/geometry.h"
 #include "utils/types.h"
-#include "voxel/core/config.h"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -79,44 +81,45 @@ void Game::run(){
         shader.use();
         shader.setMat4("view", glm::value_ptr(player.camera.getViewMat()), false);
 
-	// Chunk Generation
-	glm::ivec3 playerChunk = {floor(player.position.x/CHUNK_SIZE), 0, floor(player.position.z/CHUNK_SIZE)};
-	desiredChunks.clear();
-	for(int x = playerChunk.x - renderDistance; x <= playerChunk.x + renderDistance; x++){
-		for(int z = playerChunk.z - renderDistance; z <= playerChunk.z + renderDistance; z++){
-			desiredChunks.insert({x, 0, z});
-		}
-	}
-	for(auto it = activeChunks.begin(); it != activeChunks.end(); ){
-		if(desiredChunks.count(it->first) == 0){
-			ChunkBufferID &ch = it->second;
-			unloadGPU(ch.VBO, ch.VAO, ch.EBO);
-			it = activeChunks.erase(it);
-		}else{
-			++it;
-		}
-	}
-	{
-		std::scoped_lock lock(mtx);
-		for(auto pos : desiredChunks){
-			if(activeChunks.count(pos) == 0 && pendingChunks.count(pos) == 0){
-				glm::vec3 d = player.position - (float)CHUNK_SIZE * glm::vec3(pos);
-				float dist = glm::dot(d, d);
-				pendingChunks.emplace(pos, dist);
-			}
-		}
-	}
+    	// Chunk Generation
+    	glm::ivec3 playerChunk = {floor(player.position.x/CHUNK_SIZE), 0, floor(player.position.z/CHUNK_SIZE)};
+    	desiredChunks.clear();
+    	for(int x = playerChunk.x - renderDistance; x <= playerChunk.x + renderDistance; x++){
+    		for(int z = playerChunk.z - renderDistance; z <= playerChunk.z + renderDistance; z++){
+    			desiredChunks.insert({x, 0, z});
+    		}
+    	}
+    	for(auto it = activeChunks.begin(); it != activeChunks.end(); ){
+    		if(desiredChunks.count(it->first) == 0){
+    			ChunkBufferID &ch = it->second;
+    			unloadGPU(ch.VBO, ch.VAO, ch.EBO);
+    			it = activeChunks.erase(it);
+    		}else{
+    			++it;
+    		}
+    	}
+
+    	{
+    		std::scoped_lock lock(mtx);
+    		for(auto pos : desiredChunks){
+    			if(activeChunks.count(pos) == 0 && pendingChunks.count(pos) == 0){
+    				glm::vec3 d = player.position - (float)CHUNK_SIZE * glm::vec3(pos);
+    				float dist = glm::dot(d, d);
+    				pendingChunks.emplace(pos, dist);
+    			}
+    		}
+    	}
 
 
         int chunkGenerated = 0;
         while(chunkGenerated < 3){
-            	ChunkMesh chunkMesh;
-		if(!finishedQueue.tryPop(chunkMesh)) break;
-		glm::ivec3 position = chunkMesh.position;
-		unsigned int numIndices = chunkMesh.mesh.ebo.size();
-		const auto [vbo, vao, ebo] = uploadGPU(std::move(chunkMesh.mesh));
-		activeChunks[position] = ChunkBufferID{vao, vbo, ebo, numIndices};
-		chunkGenerated++;
+            ChunkMesh chunkMesh;
+		    if(!finishedQueue.tryPop(chunkMesh)) break;
+		    glm::ivec3 position = chunkMesh.position;
+		    unsigned int numIndices = chunkMesh.mesh.ebo.size();
+		    const auto [vbo, vao, ebo] = uploadGPU(std::move(chunkMesh.mesh));
+		    activeChunks[position] = ChunkBufferID{vao, vbo, ebo, numIndices};
+		    chunkGenerated++;
         }
         for(auto &[pos, chunk] : activeChunks){
                  renderer.render(chunk.VAO, chunk.numIndices);
@@ -161,10 +164,11 @@ void Game::worker(){
 			chunkPosition = pendingChunks.begin()->first;
 			chunkDist = pendingChunks.begin()->second;
 		}
-		Chunk currentChunk{chunkPosition};
+		Chunk currentChunk{chunkPosition, &world};
 
 		ChunkMesh chunkData;
-		currentChunk.mesh(chunkData.mesh);
+        ChunkMesher::build(currentChunk, chunkData.mesh);
+		//currentChunk.mesh(chunkData.mesh);
 		chunkData.position = chunkPosition;
 		chunkData.distance = chunkDist;
 

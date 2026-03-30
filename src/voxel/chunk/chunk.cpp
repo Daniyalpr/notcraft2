@@ -6,11 +6,10 @@
 #include <glm/glm.hpp>
 
 #include <vector>
-#include <unordered_set>
-#include <map>
 #include <utility>
 #include <iostream>
-int Chunk::getBlockIndex(glm::ivec3 pos, bool isLocalPos){
+
+int Chunk::getIndex(glm::ivec3 pos, bool isLocalPos) const {
 	if(!isLocalPos){
 		pos.x = (pos.x % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE;
 		pos.z = (pos.z % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE;
@@ -23,74 +22,29 @@ int Chunk::getBlockIndex(glm::ivec3 pos, bool isLocalPos){
 
 void Chunk::generate(int x, int z){
 	blocks.resize(CHUNK_SIZE * CHUNK_SIZE * CHUNK_HEIGHT);
-	int h = world.gen(x, z);
+	int h = world->gen(x, z);
 	for(int i = 0; i <= h; i++){
-		int idx = getBlockIndex({x, i, z}, false);
-		blocks.at(idx) = 1;
+		int idx = getIndex({x, i, z}, false);
+		blocks.at(idx) = GRASS;
 	}
 }
 
-Chunk::Chunk(glm::ivec3 position) : 
-    pos(position)
+Chunk::Chunk(glm::ivec3 position, World *world) : 
+    position(position),
+    world(world)
 {
 	blocks.resize(CHUNK_SIZE * CHUNK_SIZE * CHUNK_HEIGHT);
 	for(int i = 0; i < CHUNK_SIZE; i++){
 		for(int j = 0; j < CHUNK_SIZE; j++){
-			generate(i + pos.x * CHUNK_SIZE, j + pos.z * CHUNK_SIZE);
+			generate(i + position.x * CHUNK_SIZE, j + position.z * CHUNK_SIZE);
 		}
 	}
 }
-bool Chunk::isBlock(glm::ivec3 position){
-	int height = world.gen(position.x, position.z);
+bool Chunk::isBlock(glm::ivec3 position) const {
+	int height = world->gen(position.x, position.z);
 	return height >= position.y;
 }
-void Chunk::mesh(MeshData &buffer){
-	int numFaces = 0;
-	std::vector<float> vbo;
-	for(int i = 0; i < CHUNK_SIZE; i++){
-		for(int j = 0; j < CHUNK_SIZE; j++){
-			for(int k = 0; k < CHUNK_HEIGHT; k++){
-				int currentBlock = blocks.at(getBlockIndex({i, k, j}));
-				if(currentBlock == 0) continue;
-				std::vector<BlockFace> face; 
 
-				int x = pos.x * CHUNK_SIZE + i;
-				int y = k;
-				int z = pos.z * CHUNK_SIZE + j;
-				if(!isBlock({x+1, y, z})){
-					face.push_back(BlockFace::East);
-				}
-				if(!isBlock({x-1, y, z})){
-					face.push_back(BlockFace::West);
-				}
-				if(!isBlock({x, y+1, z})){
-					face.push_back(BlockFace::Top);
-				}
-				if(!isBlock({x, y-1, z})){
-					face.push_back(BlockFace::Bottom);
-				}
-				if(!isBlock({x, y, z+1})){
-					face.push_back(BlockFace::South);
-				}
-				if(!isBlock({x, y, z-1})){
-					face.push_back(BlockFace::North);
-				}
-				for(auto f : face){
-					Block::writeFaceData(vbo, f, currentBlock, {x, y, z});
-				}
-				numFaces += face.size();
-			}
-		}
-	}
-
-	std::vector<unsigned int> ebo(numFaces * 6);
-	for(int i = 0; i < numFaces; i++){
-                ebo[6 * i + 0] = 4 * i + 0;
-                ebo[6 * i + 1] = 4 * i + 1;
-                ebo[6 * i + 2] = 4 * i + 2;
-                ebo[6 * i + 3] = 4 * i + 0;
-                ebo[6 * i + 4] = 4 * i + 2;
-                ebo[6 * i + 5] = 4 * i + 3;
-        }
-	buffer = {std::move(vbo), std::move(ebo)};
+BlockType Chunk::getBlock(glm::ivec3 position) const {
+    return blocks.at(getIndex(position));
 }
