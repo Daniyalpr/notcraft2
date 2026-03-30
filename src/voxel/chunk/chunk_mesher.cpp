@@ -10,6 +10,7 @@
 void ChunkMesher::build(const Chunk &chunk, MeshData &mesh){
     int numFaces = 0;
     std::vector<float> vbo;
+    std::vector<unsigned int> ebo;
     for(int i = 0; i < CHUNK_SIZE; i++){
         for(int j = 0; j < CHUNK_SIZE; j++){
             for(int k = 0; k < CHUNK_HEIGHT; k++){
@@ -39,27 +40,17 @@ void ChunkMesher::build(const Chunk &chunk, MeshData &mesh){
                     face.push_back(Direction::North);
                 }
                 for(auto direction : face){
-                    appendFaceData(vbo, direction, currentBlock, {x, y, z}, chunk);
+                    appendFaceData(vbo, ebo, numFaces, direction, currentBlock, {x, y, z}, chunk);
+                    numFaces++;
                 }
-                numFaces += face.size();
             }
         }
     }
-
-    std::vector<unsigned int> ebo(numFaces * 6);
-    for(int i = 0; i < numFaces; i++){
-                ebo[6 * i + 0] = 4 * i + 0;
-                ebo[6 * i + 1] = 4 * i + 1;
-                ebo[6 * i + 2] = 4 * i + 2;
-                ebo[6 * i + 3] = 4 * i + 0;
-                ebo[6 * i + 4] = 4 * i + 2;
-                ebo[6 * i + 5] = 4 * i + 3;
-        }
     mesh = {std::move(vbo), std::move(ebo)};
 }
 
 
-void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, BlockType blockType, glm::ivec3 blockPosition, const Chunk &chunk){
+void ChunkMesher::appendFaceData(std::vector<float> &vboBuffer, std::vector<unsigned int> &eboBuffer,int numFaces, Direction face, BlockType blockType, glm::ivec3 blockPosition, const Chunk &chunk){
     float left = blockPosition.x - BLOCK_SIZE/2;
     float right = blockPosition.x + BLOCK_SIZE/2;
     float top = blockPosition.y + BLOCK_SIZE/2;
@@ -78,11 +69,11 @@ void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, Blo
         light = {1.0f, 1.0f, 1.0f, 1.0f};
     }
 
-    std::vector<float> faceData;
+    std::vector<float> verticesData;
     switch(face){
         case Direction::South:
             // Front / South
-            faceData = {
+            verticesData = {
                 left, bottom, front, faceUV.U, faceUV.V, light[0],
                 right, bottom, front, faceUV.U+textureStride, faceUV.V, light[1],
                 right, top, front, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
@@ -92,7 +83,7 @@ void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, Blo
 
         case Direction::East:
             // Right / East
-            faceData = {
+            verticesData = {
                 right, bottom, front, faceUV.U, faceUV.V, light[0],
                 right, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
                 right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
@@ -101,66 +92,85 @@ void ChunkMesher::appendFaceData(std::vector<float> &buffer, Direction face, Blo
             break;
         case Direction::North:
             // Back / North
-            faceData = {
-                left, bottom, back, faceUV.U, faceUV.V, light[0],
-                right, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
-                right, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
-                left, top, back, faceUV.U, faceUV.V+textureStride, light[3]
+            verticesData = {
+                right, bottom, back, faceUV.U, faceUV.V, light[0],
+                left, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
+                left, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                right, top, back, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::West:
             // Left / West
-            faceData = {
-                left, bottom, front, faceUV.U, faceUV.V, light[0],
-                left, bottom, back, faceUV.U+textureStride, faceUV.V, light[1],
-                left, top, back, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
-                left, top, front, faceUV.U, faceUV.V+textureStride, light[3]
+            verticesData = {
+                left, bottom, back, faceUV.U, faceUV.V, light[0],
+                left, bottom, front, faceUV.U+textureStride, faceUV.V, light[1],
+                left, top, front, faceUV.U+textureStride, faceUV.V+textureStride, light[2],
+                left, top, back, faceUV.U, faceUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::Top:
             // Top
-            faceData = {
+            verticesData = {
                 left, top, front, topUV.U, topUV.V, light[0],
-                right, top, front, topUV.U, topUV.V+textureStride, light[1],
+                right, top, front, topUV.U+textureStride, topUV.V, light[1],
                 right, top, back, topUV.U+textureStride, topUV.V+textureStride, light[2],
-                left, top, back, topUV.U+textureStride, topUV.V, light[3]
+                left, top, back, topUV.U, topUV.V+textureStride, light[3]
             };
             break;
 
         case Direction::Bottom:
             // Bottom
-            faceData = {
-                left, bottom, front, bottomUV.U, bottomUV.V, light[0],
-                right, bottom, front, bottomUV.U, bottomUV.V+textureStride, light[1],
-                right, bottom, back, bottomUV.U+textureStride, bottomUV.V+textureStride, light[2],
-                left, bottom, back, bottomUV.U+textureStride, bottomUV.V, light[3]
+            verticesData = {
+                left, bottom, back, bottomUV.U, bottomUV.V, light[0],
+                right, bottom, back, bottomUV.U+textureStride, bottomUV.V, light[1],
+                right, bottom, front, bottomUV.U+textureStride, bottomUV.V+textureStride, light[2],
+                left, bottom, front, bottomUV.U, bottomUV.V+textureStride, light[3]
             };
             break;
     }
 
-    buffer.insert(buffer.end(), faceData.begin(), faceData.end());
+    vboBuffer.insert(vboBuffer.end(), verticesData.begin(), verticesData.end());
+    std::vector<unsigned int> indicesData(6);
+    if(light[0] + light[2] < light[1] + light[3]){
+        indicesData[0] = 4 * numFaces + 0;
+        indicesData[1] = 4 * numFaces + 1;
+        indicesData[2] = 4 * numFaces + 3;
+
+        indicesData[3] = 4 * numFaces + 1;
+        indicesData[4] = 4 * numFaces + 2;
+        indicesData[5] = 4 * numFaces + 3;
+    }else{
+        indicesData[0] = 4 * numFaces + 0;
+        indicesData[1] = 4 * numFaces + 1;
+        indicesData[2] = 4 * numFaces + 2;
+
+        indicesData[3] = 4 * numFaces + 0;
+        indicesData[4] = 4 * numFaces + 2;
+        indicesData[5] = 4 * numFaces + 3;
+    }
+    eboBuffer.insert(eboBuffer.end(), indicesData.begin(), indicesData.end());
 }
 
 std::array<std::array<glm::ivec3, 8>, 6> aoOffset{{
     {{ glm::ivec3(-1,-1,1), glm::ivec3(0,-1,1), glm::ivec3(1,-1,1), glm::ivec3(1,0,1),
        glm::ivec3(1,1,1), glm::ivec3(0,1,1), glm::ivec3(-1,1,1), glm::ivec3(-1,0,1) }}, // South
 
-    {{ glm::ivec3(-1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(1,-1,-1), glm::ivec3(1,0,-1),
-       glm::ivec3(1,1,-1), glm::ivec3(0,1,-1), glm::ivec3(-1,1,-1), glm::ivec3(-1,0,-1) }}, // North
+    {{ glm::ivec3(1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(-1,-1,-1), glm::ivec3(-1,0,-1),
+       glm::ivec3(-1,1,-1), glm::ivec3(0,1,-1), glm::ivec3(1,1,-1), glm::ivec3(1,0,-1) }}, // North
 
     {{ glm::ivec3(1,-1,1), glm::ivec3(1,-1,0), glm::ivec3(1,-1,-1), glm::ivec3(1,0,-1),
        glm::ivec3(1,1,-1), glm::ivec3(1,1,0), glm::ivec3(1,1,1), glm::ivec3(1,0,1) }}, // East
 
-    {{ glm::ivec3(-1,-1,1), glm::ivec3(-1,-1,0), glm::ivec3(-1,-1,-1), glm::ivec3(-1,0,-1),
-       glm::ivec3(-1,1,-1), glm::ivec3(-1,1,0), glm::ivec3(-1,1,1), glm::ivec3(-1,0,1) }}, // West
+    {{ glm::ivec3(-1,-1,-1), glm::ivec3(-1,-1,0), glm::ivec3(-1,-1,1), glm::ivec3(-1,0,1),
+       glm::ivec3(-1,1,1), glm::ivec3(-1,1,0), glm::ivec3(-1,1,-1), glm::ivec3(-1,0,-1) }}, // West
 
     {{ glm::ivec3(-1,1,1), glm::ivec3(0,1,1), glm::ivec3(1,1,1), glm::ivec3(1,1,0),
        glm::ivec3(1,1,-1), glm::ivec3(0,1,-1), glm::ivec3(-1,1,-1), glm::ivec3(-1,1,0) }}, // Top
 
-    {{ glm::ivec3(-1,-1,1), glm::ivec3(0,-1,1), glm::ivec3(1,-1,1), glm::ivec3(1,-1,0),
-       glm::ivec3(1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(-1,-1,-1), glm::ivec3(-1,-1,0) }} // Bottom
+    {{ glm::ivec3(-1,-1,-1), glm::ivec3(0,-1,-1), glm::ivec3(1,-1,-1), glm::ivec3(1,-1,0),
+       glm::ivec3(1,-1,1), glm::ivec3(0,-1,1), glm::ivec3(-1,-1,1), glm::ivec3(-1,-1,0) }} // Bottom
 }};
 
 std::array<float, 4> ChunkMesher::smoothLight(const Chunk &chunk, Direction surface, glm::ivec3 blockPos){
@@ -180,7 +190,7 @@ std::array<float, 4> ChunkMesher::smoothLight(const Chunk &chunk, Direction surf
 float ChunkMesher::calcVertexLight(bool side1, bool corner, bool side2){
     float ambient = 0.7f;
     if(side1 && side2){
-        return (ambient - 0.2f);
+        return (ambient - 0.5f);
     }
     float occVal = 0.17f;
     float occlusion = ((side1) ? occVal : 0.f) + ((corner) ? occVal : 0.f) + ((side2) ? occVal : 0.f);
