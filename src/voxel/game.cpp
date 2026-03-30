@@ -24,14 +24,23 @@
 #include <mutex>
 #include <thread>
 #include <chrono>
+#include <csignal>
 #include <queue>
 #include <atomic>
 #include <vector>
+
+std::atomic<bool> killProgram = false;
+
+void signalHandler(int signum){
+    killProgram = true;
+}
 
 Game::Game() : 
     player({0, 80, 0}, this),
     gameInput(this)
 {
+    std::signal(SIGINT, signalHandler);
+    std::signal(SIGTERM, signalHandler);
 
     glfwSetWindowUserPointer(window.pointer, this);
 
@@ -56,7 +65,7 @@ void Game::run(){
     float lastFrame = 0.f;
 
     chunkThread = std::thread{&Game::worker, this};
-    while(running && !glfwWindowShouldClose(window.pointer)){
+    while(!killProgram && running && !glfwWindowShouldClose(window.pointer)){
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
@@ -135,6 +144,7 @@ void Game::run(){
         glfwSwapBuffers(window.pointer);
     }
 
+    stop();
 }
 
 glm::ivec3 lastChunk;

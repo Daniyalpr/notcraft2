@@ -41,19 +41,19 @@ class Game {
 	std::mutex mtx;
 	int renderDistance = 14;
 
-        Shader shader{
-                "../src/engine/graphics/shaders/vertex.glsl",
-                "../src/engine/graphics/shaders/fragment.glsl"
-        };
-        Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
-        Renderer renderer{&shader, &tex1, "ourTexture"};
-        bool running = true;
-        int fps;
+    Shader shader{
+            "../src/engine/graphics/shaders/vertex.glsl",
+            "../src/engine/graphics/shaders/fragment.glsl"
+    };
+    Texture tex1{"../src/voxel/assets/textures/texture_atlas_256.png"};
+    Renderer renderer{&shader, &tex1, "ourTexture"};
+    bool running = true;
+    int fps;
 
-        std::atomic<bool> stopThread = false;
-        std::thread chunkThread;
+    std::atomic<bool> stopThread = false;
+    std::thread chunkThread;
 
-        void worker();
+    void worker();
 	std::tuple<unsigned int, unsigned int, unsigned int> uploadGPU(MeshData mesh);
 	void unloadGPU(unsigned int VBO, unsigned int VAO, unsigned int EBO);
 };
