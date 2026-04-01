@@ -133,7 +133,7 @@ void ChunkMesher::appendFaceData(std::vector<float> &vboBuffer, std::vector<unsi
 
     vboBuffer.insert(vboBuffer.end(), verticesData.begin(), verticesData.end());
     std::vector<unsigned int> indicesData(6);
-    if(light[0] + light[2] < light[1] + light[3]){
+    if(light[0] + light[2] > light[1] + light[3]){
         indicesData[0] = 4 * numFaces + 0;
         indicesData[1] = 4 * numFaces + 1;
         indicesData[2] = 4 * numFaces + 3;
@@ -188,11 +188,11 @@ std::array<float, 4> ChunkMesher::smoothLight(const Chunk &chunk, Direction surf
 }
 
 float ChunkMesher::calcVertexLight(bool side1, bool corner, bool side2){
-    float ambient = 0.7f;
+    float ambient = 0.58f;
     if(side1 && side2){
-        return (ambient - 0.5f);
+        return (ambient - 0.3f);
     }
-    float occVal = 0.17f;
+    float occVal = 0.08f;
     float occlusion = ((side1) ? occVal : 0.f) + ((corner) ? occVal : 0.f) + ((side2) ? occVal : 0.f);
     return (ambient - occlusion);
 }
