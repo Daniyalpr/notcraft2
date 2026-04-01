@@ -9,11 +9,15 @@
 World::World(int seed) :
        	seed(seed),
        	base({0.006f, 2.0f, 6, 0.5, seed, 4, 1}),
-       	mountain({0.01f, 1.5f, 2, 0.7f, seed, 4.5f, 0})
+       	temp({0.001f, 3.f, 2, 0.7f, seed, 100, -50})
 {
 }
 
-int World::gen(double x, double z){
+int World::generateHeight(double x, double z){
 	int h = std::pow(base(x, z), 3.0f);
 	return std::min(255, h);
+}
+
+float World::generateTemp(double x, double z){
+    return temp(x, z);
 }

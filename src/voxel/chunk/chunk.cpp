@@ -20,12 +20,30 @@ int Chunk::getIndex(glm::ivec3 pos, bool isLocalPos) const {
 	return pos.x * 4096 + pos.z * 256 + pos.y;
 }
 
-void Chunk::generate(int x, int z){
-	blocks.resize(CHUNK_SIZE * CHUNK_SIZE * CHUNK_HEIGHT);
-	int h = world->gen(x, z);
-	for(int i = 0; i <= h; i++){
-		int idx = getIndex({x, i, z}, false);
-		blocks.at(idx) = GRASS;
+void Chunk::generate(){
+	for(int i = 0; i < CHUNK_SIZE; i++){
+		for(int j = 0; j < CHUNK_SIZE; j++){
+            int x = position.x * CHUNK_SIZE + i;
+            int z = position.z * CHUNK_SIZE + j;
+
+	        int h = world->generateHeight(x, z);
+            for(int k = 0; k < CHUNK_HEIGHT; k++){
+                int y = k;
+		        int idx = getIndex({i, k, j}, true);
+                if(y > h){
+		            blocks.at(idx) = AIR;
+                }else{
+	                int temp = world->generateTemp(x, z);
+                    if(temp > 50){
+		                blocks.at(idx) = DESERT_GRASS;
+                    }else if(-10 < temp){
+		                blocks.at(idx) = GRASS;
+                    }else{
+		                blocks.at(idx) = SNOW;
+                    }
+                }
+            }
+		}
 	}
 }
 
@@ -34,14 +52,10 @@ Chunk::Chunk(glm::ivec3 position, World *world) :
     world(world)
 {
 	blocks.resize(CHUNK_SIZE * CHUNK_SIZE * CHUNK_HEIGHT);
-	for(int i = 0; i < CHUNK_SIZE; i++){
-		for(int j = 0; j < CHUNK_SIZE; j++){
-			generate(i + position.x * CHUNK_SIZE, j + position.z * CHUNK_SIZE);
-		}
-	}
+    generate();
 }
 bool Chunk::isBlock(glm::ivec3 position) const {
-	int height = world->gen(position.x, position.z);
+	int height = world->generateHeight(position.x, position.z);
 	return height >= position.y;
 }
 

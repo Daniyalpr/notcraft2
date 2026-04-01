@@ -9,7 +9,7 @@ class Chunk {
 	private:
 		std::vector<BlockType> blocks;
 		World *world;
-		void generate(int x, int z);
+		void generate();
 	public:
 		Chunk() = default;
 		Chunk(glm::ivec3 position, World *world);

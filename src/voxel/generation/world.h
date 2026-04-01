@@ -5,10 +5,10 @@
 class World {
 	private:
 		Noise base;
-		Noise hill;
-		Noise mountain;
+		Noise temp;
 		int seed;
 	public:
 		World(int seed = 42);
-		int gen(double x, double z);
+		int generateHeight(double x, double z);
+		float generateTemp(double x, double z);
 };
