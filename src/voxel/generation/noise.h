@@ -1,11 +1,14 @@
 #pragma once
-#include <libnoise/noise.h>
+
+#include "voxel/generation/FastNoiseLite.h"
+
 class Noise{
 	private:
-		noise::module::Perlin perlin;
-		float max, min;
+		float max, min, bias, pow;
+        FastNoiseLite noise;
 	public:
 		Noise();
-		Noise(float freq, float lacunarity, int octaveCount, float persistance, int seed, float max, float min);
+		Noise(float freq, float lacunarity, int octaveCount, float persistance, int seed, float max, float min, float bias = 0.f, float pow = 1.f);
 		double operator()(double x, double y);
+		double operator()(double x, double y, double z);
 };
