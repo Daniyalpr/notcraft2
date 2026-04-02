@@ -5,4 +5,3 @@
 - GLEW
 - GLM
 - STB
-- libnoise-dev
